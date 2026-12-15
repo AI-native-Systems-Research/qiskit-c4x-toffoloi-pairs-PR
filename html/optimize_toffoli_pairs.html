@@ -202,18 +202,6 @@ pre .literal{color:#008066}
 .compare .calc:last-child{margin-bottom:0}
 .compare h3{font-weight:600;font-size:15.6px}
 .compare .label{font-size:9.3px}
-.tests{grid-template-columns:291px 1fr;gap:22px}
-.tests .dark{padding:21px 23px}
-.tests .big{font-weight:700;color:var(--mint);font-size:55px;letter-spacing:-1.2px;line-height:1;margin:24px 0 7px}
-.tests h3{font-size:16px}
-.tests p{font-size:13.8px}
-.tests .dark p{font-size:14.2px;line-height:1.5}
-.tests .dark hr{border:0;border-top:1px solid #33445e;margin:23px 0}
-.tests .box{padding:20px 23px}
-.tests table{margin:17px 0 15px}
-.tests th,.tests td{padding:13px 8px}
-.tests th{background:var(--sheet)}
-.tests .note-line{margin:17px 0 0;font-size:13.2px}
 .benchmark{top:118px}
 .metrics{width:100%;table-layout:fixed;font-size:12.9px}
 .metrics th,.metrics td{padding:6.3px 9px;height:30px}
@@ -371,7 +359,7 @@ pre .literal{color:#008066}
 </div>
 <div class="lav note-line"><span><b>Examples 3 and 4 use the same rewrite.</b> Both gaps preserve the bit values of <em>a</em>, <em>b</em> and <em>t</em>, so the extra RCCX phases cancel.</span></div>
 </div>
-<footer><span>Toffoli pair optimization &nbsp; / &nbsp; Qiskit transpiler</span><span class="page">2 / 14</span></footer>
+<footer><span>Toffoli pair optimization &nbsp; / &nbsp; Qiskit transpiler</span><span class="page">2 / 13</span></footer>
 <template><h3>Notes</h3><ul>
 <li>Read left to right. A dot marks a control, ⊕ a flip and R the target of an RCCX. The pass keeps the gates in the gap. Their cost stays outside the pair cost.</li>
 <li>In example 1, all three gates flip <em>t</em>, so the CCXs cancel. In example 3, the CX needs the temporary value of <em>t</em> to decide whether to flip <em>x</em>. Slide 11 shows a CCX using the same idea.</li>
@@ -394,7 +382,7 @@ pre .literal{color:#008066}
 <h3 class="green">The net flip always equals <em>b</em></h3>
 <p>Qiskit keeps X on <em>a</em> and replaces the second Toffoli with CX from <em>b</em> to <em>t</em>. This works for either starting value of <em>t</em>.</p></div>
 </div>
-<footer><span>Toffoli pair optimization &nbsp; / &nbsp; Qiskit transpiler</span><span class="page">3 / 14</span></footer>
+<footer><span>Toffoli pair optimization &nbsp; / &nbsp; Qiskit transpiler</span><span class="page">3 / 13</span></footer>
 <template><h3>Notes</h3><ul><li>The table summarizes both target inputs at once. Each row shows which gates flip the target, so XOR gives the net flip.</li><li>The implementation compares the original sequence with the gap alone, then tries a CX from either control after the gap.</li></ul><h3>Sources</h3><ul><li>qiskit/transpiler/passes/optimization/optimize_toffoli_pairs.py, _rewrite_pair, _truth_tables and _apply.</li><li>test/python/transpiler/test_optimize_toffoli_pairs.py, test_flipped_control_leaves_cx and test_cx_replaces_second_toffoli_gate.</li></ul></template>
 </section>
 
@@ -447,7 +435,7 @@ pre .literal{color:#008066}
 <p>R<sub>z</sub>(θ) changes no bits. Any gap that preserves both AND values for every input lets the two phases cancel.</p>
 </div>
 </div>
-<footer><span>Toffoli pair optimization &nbsp; / &nbsp; Qiskit transpiler</span><span class="page">4 / 14</span></footer>
+<footer><span>Toffoli pair optimization &nbsp; / &nbsp; Qiskit transpiler</span><span class="page">4 / 13</span></footer>
 <template><h3>Notes</h3><ul>
 <li>Read the highlighted row in wire order (<em>a</em>, <em>b</em>, <em>t</em>). Both circuits rotate the target while it is 1, giving a factor of <em>e</em><sup><i>i</i>θ/2</sup>. Removing both gates would rotate a 0 instead and give <em>e</em><sup>−<i>i</i>θ/2</sup>.</li>
 <li>The two extra factors multiply to <em>i</em> · (−<em>i</em>) = 1. The table shows the product is 1 for every basis input, so the rewrite also preserves superpositions and the global phase for any angle θ.</li>
@@ -523,7 +511,7 @@ pre .literal{color:#008066}
 <p>The pass updates its gate list so later checks see each rewrite. If the list changed, it rebuilds the graph once at the end.</p></div>
 </div>
 </div>
-<footer><span>Toffoli pair optimization &nbsp; / &nbsp; Qiskit transpiler</span><span class="page">5 / 14</span></footer>
+<footer><span>Toffoli pair optimization &nbsp; / &nbsp; Qiskit transpiler</span><span class="page">5 / 13</span></footer>
 <template><h3>Notes</h3><ul>
 <li>The new <code>TransformationPass</code> takes a <code>DAGCircuit</code> and returns one. In a preset, append the pass to <code>pre_init</code>. The usual stages continue from <code>init</code> with the result.</li>
 <li>With fewer than two standard top-level CCXs, the pass returns immediately. Otherwise it cancels adjacent standard inverse gates before listing operations in topological order.</li>
@@ -602,7 +590,7 @@ pre .literal{color:#008066}
 <p>Gate 2 targets <em>u</em>. It leaves both controls unchanged and never uses <em>t</em>. With both controls at 1, <em>t</em> flips twice (0 → 1 → 0). Otherwise <em>t</em> never flips.</p></div>
 </div>
 </div>
-<footer><span>Toffoli pair optimization &nbsp; / &nbsp; Qiskit transpiler</span><span class="page">6 / 14</span></footer>
+<footer><span>Toffoli pair optimization &nbsp; / &nbsp; Qiskit transpiler</span><span class="page">6 / 13</span></footer>
 <template><h3>Notes</h3><ul>
 <li>Follow the top wire. Gate 1 changes <em>t</em> to 1, then gate 3 restores it to 0. Gate 2 flips <em>u</em> in both circuits. If either control is 0, all three gates do nothing.</li>
 <li>The pass matches the same target and the same controls in either order. It then compares the original circuit with the gap alone. Here gate 2 alone gives the same output for all 16 inputs on four qubits.</li>
@@ -644,7 +632,7 @@ pre .literal{color:#008066}
 </div>
 <div class="soft note-line"><span><b>Removing the pair entirely</b> adds no gates, so that rewrite needs no compatibility check.</span></div>
 </div>
-<footer><span>Toffoli pair optimization &nbsp; / &nbsp; Qiskit transpiler</span><span class="page">7 / 14</span></footer>
+<footer><span>Toffoli pair optimization &nbsp; / &nbsp; Qiskit transpiler</span><span class="page">7 / 13</span></footer>
 <template><h3>Notes</h3><ul>
 <li>Slide 3 proves the circuits are equivalent. X already appears in the original circuit, so the pass checks only CX. Removing a pair outright adds no gates and needs no compatibility check.</li>
 <li>The qubit <em>t</em> is the wire that CX flips. The <code>target</code> argument describes the device. Before layout, the pass checks gate names only. It leaves physical connectivity to later stages.</li>
@@ -689,7 +677,7 @@ pre .literal{color:#008066}
 </div>
 <div class="soft note-line"><span>Even when CCX is listed, <b>removing a pair</b> or <b>using one CX</b> can reduce the gate count before translation.</span></div>
 </div>
-<footer><span>Toffoli pair optimization &nbsp; / &nbsp; Qiskit transpiler</span><span class="page">8 / 14</span></footer>
+<footer><span>Toffoli pair optimization &nbsp; / &nbsp; Qiskit transpiler</span><span class="page">8 / 13</span></footer>
 <template><h3>Notes</h3><ul>
 <li>Slide 4 shows why the extra phases cancel for any rotation angle. The table keeps that circuit fixed and changes only the gate names supplied by the basis or device target.</li>
 <li>Compare the first two rows. Adding <code>ccx</code> to the list lets the compiler leave each CCX intact. The pass uses a fixed rule based on gate names. It does not measure device timing or error rates.</li>
@@ -716,7 +704,7 @@ pm.pre_init.<span class="api">append</span>(<span class="key">OptimizeToffoliPai
 <div class="tips"><h3>When the stage exists</h3><p>Append the pass to preserve the preset’s control-flow checks.</p>
 <h3>When the stage is missing</h3><p>The Clifford+T preset starts with <code>pre_init</code> set to <code>None</code>. Create a <code>PassManager</code> before appending.</p></div></div>
 <div style="margin-top:16px;font-size:13.3px">For a backend, pass <code>backend=backend</code> to the preset generator and <code>target=backend.target</code> to the pass.</div></div>
-<footer><span>Toffoli pair optimization &nbsp; / &nbsp; Qiskit transpiler</span><span class="page">9 / 14</span></footer>
+<footer><span>Toffoli pair optimization &nbsp; / &nbsp; Qiskit transpiler</span><span class="page">9 / 13</span></footer>
 <template><h3>Notes</h3><ul><li>The second commit changed the example to append to an existing pre_init stage. The third updated the example and integration test to handle a missing stage as well.</li><li>Once the pass manager is ready, run pm.run(circuit). The example uses the gate set from the Clifford+T branch of the integration test.</li></ul><h3>Sources</h3><ul><li><a href="https://github.com/masterFoad/qiskit/commit/a36534cf6bca7d3542dc48677530304bb79f1f38" target="_blank" rel="noopener noreferrer" title="Open commit a36534cf6bca7d3542dc48677530304bb79f1f38">a36534cf6</a> and <a href="https://github.com/masterFoad/qiskit/commit/6245bb73680af31058929ecd6b8a5fe7ce269604" target="_blank" rel="noopener noreferrer" title="Open commit 6245bb73680af31058929ecd6b8a5fe7ce269604">6245bb736</a>, the OptimizeToffoliPairs docstring and releasenotes/notes/add-optimize-toffoli-pairs-5b1f0c7e3a9d4e26.yaml.</li><li>test/python/transpiler/test_optimize_toffoli_pairs.py, test_preset_pass_manager.</li></ul></template>
 </section>
 
@@ -727,7 +715,7 @@ pm.pre_init.<span class="api">append</span>(<span class="key">OptimizeToffoliPai
 <div class="pairs"><div style="--tag:#245ff0"><b>Outer pair A</b>The first CCX stores q₀ ∧ q₁ in q₄. The last one restores q₄ to |0⟩.</div>
 <div style="--tag:#cc5006"><b>Inner pair B</b>The next CCX stores q₂ ∧ q₄ in q₅. Its partner restores q₅ to |0⟩.</div>
 <div><b>Middle CCX</b>Qubits q₃ and q₅ control the flip on q₆. This gate has no partner.</div></div></div>
-<footer><span>Toffoli pair optimization &nbsp; / &nbsp; Qiskit transpiler</span><span class="page">10 / 14</span></footer>
+<footer><span>Toffoli pair optimization &nbsp; / &nbsp; Qiskit transpiler</span><span class="page">10 / 13</span></footer>
 <template><h3>Notes</h3><ul><li>The diagram follows the five explicit CCX calls in the integration test. The C4X interpretation assumes two clean ancillas. The rewrite preserves the entire seven-qubit operator, even for other ancilla inputs.</li></ul><h3>Sources</h3><ul><li>test/python/transpiler/test_optimize_toffoli_pairs.py, test_preset_pass_manager, seven-qubit circuit.</li></ul></template>
 </section>
 
@@ -808,7 +796,7 @@ pm.pre_init.<span class="api">append</span>(<span class="key">OptimizeToffoliPai
 <p>Both B gates read q₄ without changing it. The second A resets q₄ and cancels the first A’s phase in the same way.</p></div>
 </div>
 </div>
-<footer><span>Toffoli pair optimization &nbsp; / &nbsp; Qiskit transpiler</span><span class="page">11 / 14</span></footer>
+<footer><span>Toffoli pair optimization &nbsp; / &nbsp; Qiskit transpiler</span><span class="page">11 / 13</span></footer>
 <template><h3>Notes</h3><ul>
 <li>RCCX is a relative-phase Toffoli with two controls. A sets q₄ so B can set q₅. The middle CCX needs q₅ to flip q₆. It has no partner to undo an extra phase, so it stays a CCX.</li>
 <li>Read the three digits as q₃, q₅ and q₆. The phase multiplies the amplitude of the whole basis state. The CCX acts on each component of a superposition without measuring the controls.</li>
@@ -828,33 +816,17 @@ pm.pre_init.<span class="api">append</span>(<span class="key">OptimizeToffoliPai
 <div class="calc"><h3>After the pass</h3><p>4 × 3 + 6 = 18 CX gates</p></div>
 <div class="calc"><h3 class="mint" style="color:var(--mint)">40% fewer CX gates</h3><p>The rewrite preserves the full seven-qubit unitary.</p></div></div>
 </div>
-<footer><span>Toffoli pair optimization &nbsp; / &nbsp; Qiskit transpiler</span><span class="page">12 / 14</span></footer>
-<template><h3>Notes</h3><ul><li>These counts use the standard decompositions. The central gate still needs six CX gates. Each of the four replacement gates saves three.</li><li>The standalone pass gives equal operators on all 128 basis inputs, including their phases. The next slide shows the counts after running the full presets.</li></ul><h3>Sources</h3><ul><li>test/python/transpiler/test_optimize_toffoli_pairs.py, test_preset_pass_manager. The five-gate input and the resulting four RCCXs and one CCX determine the arithmetic.</li><li>crates/circuit/src/standard_gate/mod.rs, standard CCX and RCCX decompositions.</li></ul></template>
+<footer><span>Toffoli pair optimization &nbsp; / &nbsp; Qiskit transpiler</span><span class="page">12 / 13</span></footer>
+<template><h3>Notes</h3><ul><li>These counts use the standard decompositions. The central gate still needs six CX gates. Each of the four replacement gates saves three.</li><li>The standalone pass gives equal operators on all 128 basis inputs, including their phases.</li></ul><h3>Sources</h3><ul><li>test/python/transpiler/test_optimize_toffoli_pairs.py, test_preset_pass_manager. The five-gate input and the resulting four RCCXs and one CCX determine the arithmetic.</li><li>crates/circuit/src/standard_gate/mod.rs, standard CCX and RCCX decompositions.</li></ul></template>
 </section>
 
 <section class="slide " aria-roledescription="slide" aria-labelledby="heading13" data-slide="13">
-<header><div class="kicker">Validation</div><h2 id="heading13">Both level-2 presets reduce the CX count from 30 to 18</h2><p class="lead">The seven-qubit test covers a preset with an existing <code>pre_init</code> stage and one without it</p></header>
-<div class="body grid columns tests"><div class="dark"><div class="label">Random circuit test</div>
-<div class="big">400</div><h3>operator comparisons</h3>
-<p>The test runs 200 random five-qubit circuits twice, once without a basis and once with <code>ccx</code> and <code>cx</code>.</p>
-<hr><p>It compares the input and output operators directly, so a change in global phase would fail the test.</p></div>
-<div class="box"><div class="label">Seven-qubit C4X after transpilation</div>
-<table><thead><tr><th>Basis</th><th>Initial <code>pre_init</code></th><th style="text-align:right">CX count</th><th style="text-align:right">Depth</th></tr></thead>
-<tbody><tr><td><code>cx, rz, sx, x</code></td><td>Present</td><td style="text-align:right">30 to <b class="green">18</b></td><td style="text-align:right">59 to <b class="green">47</b></td></tr>
-<tr><td><code>cx, h, t, tdg</code></td><td><code>None</code></td><td style="text-align:right">30 to <b class="green">18</b></td><td style="text-align:right">53 to <b class="green">42</b></td></tr></tbody></table>
-<p>Each row compares the default preset with the same preset plus <code>OptimizeToffoliPairs</code>. Both outputs are equivalent to the input circuit.</p>
-<div class="lav note-line"><span>The integration test checks that the CX count falls. The exact counts and depths shown here come from a local run.</span></div></div></div>
-<footer><span>Toffoli pair optimization &nbsp; / &nbsp; Qiskit transpiler</span><span class="page">13 / 14</span></footer>
-<template><h3>Notes</h3><ul><li>Depth counts all circuit layers. The two-qubit depth in the benchmark on the next slide counts only two-qubit layers.</li><li>The random-circuit test compares operators including global phase. The preset integration test uses Operator.equiv, which permits a global phase difference after transpilation.</li></ul><h3>Sources</h3><ul><li>test/python/transpiler/test_optimize_toffoli_pairs.py, test_random_circuits and test_preset_pass_manager at <a href="https://github.com/masterFoad/qiskit/commit/6245bb73680af31058929ecd6b8a5fe7ce269604" target="_blank" rel="noopener noreferrer" title="Open commit 6245bb73680af31058929ecd6b8a5fe7ce269604">6245bb736</a>.</li><li>Local Qiskit 2.7.0.dev0 run with the pass source checked against commit 6245bb736, optimization level 2, no coupling map, and the two bases shown. Counts use count_ops()["cx"] and depths use depth().</li></ul></template>
-</section>
-
-<section class="slide " aria-roledescription="slide" aria-labelledby="heading14" data-slide="14">
-<header><div class="kicker">Benchmark results</div><h2 id="heading14">Register arithmetic saw the largest reduction</h2><p class="lead">Two-qubit gate count fell 17.2% for register arithmetic and 3.7% across all inputs</p></header>
+<header><div class="kicker">Benchmark results</div><h2 id="heading13">Register arithmetic saw the largest reduction</h2><p class="lead">Two-qubit gate count fell 17.2% for register arithmetic and 3.7% across all inputs</p></header>
 <div class="body benchmark">
 <table class="metrics"><thead><tr><th>Circuit family</th><th>Two-qubit gate count</th><th>Two-qubit depth</th><th>Transpile CPU time</th></tr></thead><tbody><tr><th scope="row">All inputs</th><td><div class="measure">−3.7%<span class="plot" aria-hidden="true"><span class="" style="width:18.5%"></span></span></div></td><td><div class="measure">−3.8%<span class="plot" aria-hidden="true"><span class="" style="width:19.0%"></span></span></div></td><td><div class="measure">−2.5%<span class="plot" aria-hidden="true"><span class="" style="width:12.5%"></span></span></div></td></tr><tr><th scope="row">Fourier, phase estimation, factoring</th><td><div class="measure">−1.1%<span class="plot" aria-hidden="true"><span class="" style="width:5.5%"></span></span></div></td><td><div class="measure">−1.4%<span class="plot" aria-hidden="true"><span class="" style="width:7.0%"></span></span></div></td><td><div class="measure">+0.3%<span class="plot" aria-hidden="true"><span class="up" style="width:1.5%"></span></span></div></td></tr><tr class="accent"><th scope="row">Register arithmetic</th><td><div class="measure">−17.2%<span class="plot" aria-hidden="true"><span class="" style="width:86.0%"></span></span></div></td><td><div class="measure">−16.7%<span class="plot" aria-hidden="true"><span class="" style="width:83.5%"></span></span></div></td><td><div class="measure">−13.7%<span class="plot" aria-hidden="true"><span class="" style="width:68.5%"></span></span></div></td></tr><tr><th scope="row">Boolean, oracle, parity-check</th><td><div class="measure">−4.2%<span class="plot" aria-hidden="true"><span class="" style="width:21.0%"></span></span></div></td><td><div class="measure">−3.6%<span class="plot" aria-hidden="true"><span class="" style="width:18.0%"></span></span></div></td><td><div class="measure">−2.2%<span class="plot" aria-hidden="true"><span class="" style="width:11.0%"></span></span></div></td></tr><tr><th scope="row">Variational, quantum learning</th><td><div class="measure">0.0%<span class="plot" aria-hidden="true"><span class="" style="width:0%"></span></span></div></td><td><div class="measure">0.0%<span class="plot" aria-hidden="true"><span class="" style="width:0%"></span></span></div></td><td><div class="measure">0.0%<span class="plot" aria-hidden="true"><span class="" style="width:0%"></span></span></div></td></tr><tr><th scope="row">Combinatorial optimization</th><td><div class="measure">−2.6%<span class="plot" aria-hidden="true"><span class="" style="width:13.0%"></span></span></div></td><td><div class="measure">−2.5%<span class="plot" aria-hidden="true"><span class="" style="width:12.5%"></span></span></div></td><td><div class="measure">−1.6%<span class="plot" aria-hidden="true"><span class="" style="width:8.0%"></span></span></div></td></tr><tr><th scope="row">Spin lattices, quantum walks</th><td><div class="measure">−3.2%<span class="plot" aria-hidden="true"><span class="" style="width:16.0%"></span></span></div></td><td><div class="measure">−4.8%<span class="plot" aria-hidden="true"><span class="" style="width:24.0%"></span></span></div></td><td><div class="measure">−2.3%<span class="plot" aria-hidden="true"><span class="" style="width:11.5%"></span></span></div></td></tr><tr><th scope="row">Chemistry</th><td><div class="measure">0.0%<span class="plot" aria-hidden="true"><span class="" style="width:0%"></span></span></div></td><td><div class="measure">0.0%<span class="plot" aria-hidden="true"><span class="" style="width:0%"></span></span></div></td><td><div class="measure">+0.3%<span class="plot" aria-hidden="true"><span class="up" style="width:1.5%"></span></span></div></td></tr><tr><th scope="row">Random and Clifford</th><td><div class="measure">0.0%<span class="plot" aria-hidden="true"><span class="" style="width:0%"></span></span></div></td><td><div class="measure">0.0%<span class="plot" aria-hidden="true"><span class="" style="width:0%"></span></span></div></td><td><div class="measure">0.0%<span class="plot" aria-hidden="true"><span class="" style="width:0%"></span></span></div></td></tr></tbody></table>
 <div class="sourcenote">The benchmark compares <code>6245bb736</code> with baseline <code>53949a420</code>. Negative values mean fewer gates, lower depth or less CPU time.</div>
 <div class="sourcenote" style="margin-top:4px">The timing benchmark used 5,292 ABBA blocks on 85 hosts. Its 95% intervals for both +0.3% estimates include zero.</div></div>
-<footer><span>Toffoli pair optimization &nbsp; / &nbsp; Qiskit transpiler</span><span class="page">14 / 14</span></footer>
+<footer><span>Toffoli pair optimization &nbsp; / &nbsp; Qiskit transpiler</span><span class="page">13 / 13</span></footer>
 <template><h3>Notes</h3><ul><li>The strongest reductions in this benchmark were on register arithmetic circuits. The whole-run results cover optimization levels 2 and 3. They do not imply the same gain for every circuit.</li><li>All bars use the same percentage scale. The right-hand endpoint of a negative bar marks zero. Each timing block runs the two versions in ABBA order. Values round to one decimal place.</li></ul><h3>Sources</h3><ul><li>results/slice_change_results.png, all inputs and circuit family rows for two-qubit gate count and two-qubit depth.</li><li>results/slice_change_timing_results.png, process CPU time, 95% bootstrap intervals, 5,292 ABBA blocks on 85 hosts. The two images report the workspace benchmark, separate from the local seven-qubit example.</li></ul></template>
 </section>
 <div id="tools" role="dialog" aria-modal="true" aria-labelledby="notestitle"><article>
