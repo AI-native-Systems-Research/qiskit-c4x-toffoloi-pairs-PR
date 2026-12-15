@@ -180,14 +180,18 @@ pre .literal{color:#008066}
 .pairs>div{border-radius:10px;background:var(--sheet);padding:12px 10px 12px 25px;position:relative;font-size:12.7px}
 .pairs>div:before{content:"";background:var(--tag,var(--ink));width:4px;position:absolute;left:10px;top:13px;bottom:13px;border-radius:3px}
 .pairs b{display:block;margin-bottom:3px;color:var(--tag,var(--ink));font-size:14px}
-.nested{grid-template-columns:543px 1fr;align-items:center}
-.nested figure svg{margin:auto}
-.nested .box{padding:15px 17px}
-.nested .explanation{padding:15px 0;font-size:13px}
-.nested .explanation+.explanation{border-top:1px solid var(--rule)}
-.nested .explanation:last-child{padding-bottom:2px}
-.nested h3{font-size:14.8px}
-.nested .note-line{margin-top:15px}
+.nested{display:grid;grid-template-rows:auto auto 1fr;gap:10px}
+.nested svg{margin:auto;text-anchor:middle;dominant-baseline:central;font-size:14px}
+.nested .wire-labels{text-anchor:end;fill:var(--text)}
+.nested .gate-labels{font-weight:600}
+.nested .bits{font-weight:700;paint-order:stroke;stroke:white;stroke-width:8px}
+.nested .middle-gate{display:grid;grid-template-columns:280px 1fr;align-items:center;padding:8px 0}
+.nested .middle-gate .center{font-size:12px;color:var(--dim)}
+.nested .middle-gate .states{font:22px/1.2 var(--serif);color:var(--ink);margin-top:2px}
+.nested .middle-gate p{border-left:1px solid var(--lav);padding:0 16px 0 21px}
+.nested .columns{align-self:center;gap:38px;margin:0 9px}
+.nested h3{font-size:15.5px}
+.nested p{font-size:13.7px;line-height:1.42}
 .compare{top:106px;grid-template-columns:566px 257px;gap:25px}
 .compare figure{padding-top:2px;height:188px}
 .compare .dark{padding:21px 21px 16px}
@@ -630,16 +634,89 @@ pm.pre_init.<span class="api">append</span>(<span class="key">OptimizeToffoliPai
 </section>
 
 <section class="slide " aria-roledescription="slide" aria-labelledby="heading11" data-slide="11">
-<header><div class="kicker">C4X example &nbsp; / &nbsp; Step 2 of 3</div><h2 id="heading11">Both nested pairs can use relative-phase Toffolis</h2><p class="lead">Each gap uses the temporary value as a control and leaves it intact</p><div class="progress" aria-label="Step 2 of 3"><span class="done">1</span><span class="current">2</span><span class="">3</span></div></header>
-<div class="body" style="top:130px">
-<div class="grid columns nested"><figure><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five gates on seven qubits. The first and last act on q0, q1, q4 and the inner pair act on q2, q4, q5. The central CCX uses q3, q5, q6. Both pairs use RCCX." viewBox="0 0 527 264" width="527" height="264"><title>Five gates on seven qubits. The first and last act on q0, q1, q4 and the inner pair act on q2, q4, q5. The central CCX uses q3, q5, q6. Both pairs use RCCX.</title><path d="M43 39L514 39" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="32" y="39" font-size="13.2" font-weight="400" text-anchor="end" dominant-baseline="central" class="q" fill="#5e708d">q₀</text><path d="M43 70L514 70" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="32" y="70" font-size="13.2" font-weight="400" text-anchor="end" dominant-baseline="central" class="q" fill="#5e708d">q₁</text><path d="M43 101L514 101" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="32" y="101" font-size="13.2" font-weight="400" text-anchor="end" dominant-baseline="central" class="q" fill="#5e708d">q₂</text><path d="M43 132L514 132" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="32" y="132" font-size="13.2" font-weight="400" text-anchor="end" dominant-baseline="central" class="q" fill="#5e708d">q₃</text><path d="M43 163L514 163" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="32" y="163" font-size="13.2" font-weight="400" text-anchor="end" dominant-baseline="central" class="q" fill="#5e708d">q₄</text><path d="M43 194L514 194" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="32" y="194" font-size="13.2" font-weight="400" text-anchor="end" dominant-baseline="central" class="q" fill="#5e708d">q₅</text><path d="M43 225L514 225" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="32" y="225" font-size="13.2" font-weight="400" text-anchor="end" dominant-baseline="central" class="q" fill="#5e708d">q₆</text><path d="M113.0 163L443.0 163" stroke="#245ff0" stroke-width="2.3" fill="none" /><path d="M207.0 194L349.0 194" stroke="#e45908" stroke-width="2.3" fill="none" /><rect x="67.0" y="23.9" width="46" height="154.2" rx="8.8" fill="#e0eaff" stroke="#88acff" /><path d="M90 39L90 163" stroke="#245ff0" stroke-width="1.6" fill="none" /><circle cx="90" cy="39" r="4.2" fill="#245ff0"/><circle cx="90" cy="70" r="4.2" fill="#245ff0"/><rect x="79.2" y="152.2" width="21.6" height="21.6" rx="4.752000000000001" fill="#245ff0" stroke="none" /><text x="90" y="163.35" font-size="12.5" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="white">R</text><text x="90" y="13" font-size="12.8" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="#245ff0">A</text><rect x="161.0" y="85.9" width="46" height="123.2" rx="8.8" fill="#ffead9" stroke="#ffac72" /><path d="M184 101L184 194" stroke="#e45908" stroke-width="1.6" fill="none" /><circle cx="184" cy="101" r="4.2" fill="#e45908"/><circle cx="184" cy="163" r="4.2" fill="#e45908"/><rect x="173.2" y="183.2" width="21.6" height="21.6" rx="4.752000000000001" fill="#e45908" stroke="none" /><text x="184" y="194.35" font-size="12.5" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="white">R</text><text x="184" y="13" font-size="12.8" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="#e45908">B</text><path d="M278 132L278 225" stroke="#44546e" stroke-width="1.6" fill="none" /><circle cx="278" cy="132" r="4.2" fill="#44546e"/><circle cx="278" cy="194" r="4.2" fill="#44546e"/><circle cx="278" cy="225" r="8.8" fill="#44546e"/><path d="M272.5 225.0L283.5 225.0" stroke="white" stroke-width="1.45" fill="none" /><path d="M278.0 219.5L278.0 230.5" stroke="white" stroke-width="1.45" fill="none" /><text x="278" y="13" font-size="12.8" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="#44546e">CCX</text><rect x="349.0" y="85.9" width="46" height="123.2" rx="8.8" fill="#ffead9" stroke="#ffac72" /><path d="M372 101L372 194" stroke="#e45908" stroke-width="1.6" fill="none" /><circle cx="372" cy="101" r="4.2" fill="#e45908"/><circle cx="372" cy="163" r="4.2" fill="#e45908"/><rect x="361.2" y="183.2" width="21.6" height="21.6" rx="4.752000000000001" fill="#e45908" stroke="none" /><text x="372" y="194.35" font-size="12.5" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="white">R</text><text x="372" y="13" font-size="12.8" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="#e45908">B</text><rect x="443.0" y="23.9" width="46" height="154.2" rx="8.8" fill="#e0eaff" stroke="#88acff" /><path d="M466 39L466 163" stroke="#245ff0" stroke-width="1.6" fill="none" /><circle cx="466" cy="39" r="4.2" fill="#245ff0"/><circle cx="466" cy="70" r="4.2" fill="#245ff0"/><rect x="455.2" y="152.2" width="21.6" height="21.6" rx="4.752000000000001" fill="#245ff0" stroke="none" /><text x="466" y="163.35" font-size="12.5" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="white">R</text><text x="466" y="13" font-size="12.8" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="#245ff0">A</text></svg></figure>
-<div class="box"><div class="label">Order of the rewrites</div>
-<div class="explanation"><h3 class="orange">1. Inner pair B</h3>The middle CCX uses q₅ to control a flip on q₆. It leaves q₂, q₄ and q₅ unchanged, so the extra phases cancel.</div>
-<div class="explanation"><h3 class="blue">2. Outer pair A</h3>The two new RCCXs read q₄ as a control. Neither changes q₀, q₁ or q₄, so the outer phases cancel too.</div></div></div>
-<div class="lav note-line" style="margin-top:22px"><span><b class="violet">R marks the target of an RCCX.</b> Removing either pair would change when the middle CCX flips q₆.</span></div>
+<header><div class="kicker">C4X example &nbsp; / &nbsp; Step 2 of 3</div>
+<h2 id="heading11">Why both pairs can use RCCX gates</h2>
+<p class="lead">An RCCX (R) makes the same flip as a CCX. Its partner cancels the extra phase if the gap preserves their controls and target.</p>
+<div class="progress" aria-label="Step 2 of 3"><span class="done">1</span><span class="current">2</span><span>3</span></div></header>
+<div class="body nested">
+<figure>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="nested-title nested-desc" viewBox="0 0 848 218" width="848" height="218">
+<title id="nested-title">How the four RCCXs help the middle CCX flip q₆</title>
+<desc id="nested-desc">With q₀ through q₃ set to 1, the first A sets q₄ to 1. The first B uses q₄ to set q₅ to 1. The middle CCX uses q₅ to flip q₆. The second B resets q₅, then the second A resets q₄. Each partner cancels the extra phase from the first gate in its pair.</desc>
+<defs>
+<g id="nested-target">
+<rect x="-11" y="-11" width="22" height="22" rx="5" fill="currentColor"/>
+<text y=".5" fill="white" font-size="13" font-weight="700">R</text>
+</g>
+<g id="nested-a" color="#245ff0" fill="currentColor">
+<path d="M0 44V148" stroke="currentColor" stroke-width="1.7"/>
+<circle cy="44" r="4.5"/><circle cy="70" r="4.5"/>
+<use href="#nested-target" y="148"/>
+</g>
+<g id="nested-b" color="#d95108" fill="currentColor">
+<path d="M0 96V174" stroke="currentColor" stroke-width="1.7"/>
+<circle cy="96" r="4.5"/><circle cy="148" r="4.5"/>
+<use href="#nested-target" y="174"/>
+</g>
+</defs>
+<g class="gate-labels">
+<text x="138" y="12" fill="#245ff0">A sets q₄</text>
+<text x="291" y="12" fill="#c34a06">B sets q₅</text>
+<text x="444" y="12" fill="#10182c">CCX flips q₆</text>
+<text x="597" y="12" fill="#c34a06">B resets q₅</text>
+<text x="750" y="12" fill="#245ff0">A resets q₄</text>
+</g>
+<g class="wire-labels">
+<text x="48" y="44">q₀ = 1</text><text x="48" y="70">q₁ = 1</text>
+<text x="48" y="96">q₂ = 1</text><text x="48" y="122">q₃ = 1</text>
+<text x="48" y="148">q₄ = 0</text><text x="48" y="174">q₅ = 0</text><text x="48" y="200">q₆ = 0</text>
+</g>
+<g fill="#e0eaff" stroke="#88acff">
+<rect x="115" y="30" width="46" height="134" rx="9"/><rect x="727" y="30" width="46" height="134" rx="9"/>
+</g>
+<g fill="#ffead9" stroke="#ffac72">
+<rect x="268" y="81" width="46" height="109" rx="9"/><rect x="574" y="81" width="46" height="109" rx="9"/>
+</g>
+<path d="M60 44H813 M60 70H813 M60 96H813 M60 122H813 M60 148H813 M60 174H813 M60 200H813" stroke="#abbdd4" fill="none"/>
+<g stroke-width="2.3">
+<path d="M138 148H750" stroke="#245ff0"/>
+<path d="M291 174H597" stroke="#d95108"/>
+<path d="M444 200H813" stroke="#008d63"/>
+</g>
+<use href="#nested-a" x="138"/><use href="#nested-a" x="750"/>
+<use href="#nested-b" x="291"/><use href="#nested-b" x="597"/>
+<g fill="#36455f">
+<path d="M444 122V200" stroke="#36455f" stroke-width="1.7"/>
+<circle cx="444" cy="122" r="4.5"/><circle cx="444" cy="174" r="4.5"/>
+<circle cx="444" cy="200" r="10"/><path d="M438 200H450 M444 194V206" stroke="white" stroke-width="1.6"/>
+</g>
+<g class="bits">
+<text x="214" y="148" fill="#245ff0">1</text><text x="674" y="148" fill="#245ff0">1</text>
+<text x="367" y="174" fill="#c34a06">1</text><text x="521" y="174" fill="#c34a06">1</text>
+<text x="828" y="148" fill="#36455f">0</text><text x="828" y="174" fill="#36455f">0</text>
+<text x="828" y="200" fill="#007c55">1</text>
+</g>
+</svg>
+</figure>
+<div class="lav middle-gate">
+<div class="center">Wire order |q₃ q₅ q₆⟩ &nbsp;·&nbsp; B’s phase only
+<div class="states"><i class="orange">i</i>|11<span class="green">0</span>⟩ &nbsp;→&nbsp; <i class="orange">i</i>|11<span class="green">1</span>⟩</div></div>
+<p><b>The middle CCX flips q₆ because q₃ and q₅ are both 1.</b><br>The phase factor <em class="orange">i</em> stays unchanged and has no effect on the flip.</p>
+</div>
+<div class="columns">
+<div><h3 class="orange">Inner pair B · Follow q₅</h3>
+<p>The middle CCX leaves q₅ at 1. The second B resets q₅ and cancels the first B’s phase since <em>i</em> · (−<em>i</em>) = 1.</p></div>
+<div><h3 class="blue">Outer pair A · Follow q₄</h3>
+<p>Both B gates read q₄ without changing it. The second A resets q₄ and cancels the first A’s phase in the same way.</p></div>
+</div>
 </div>
 <footer><span>Toffoli pair optimization &nbsp; / &nbsp; Qiskit transpiler</span><span class="page">11 / 14</span></footer>
-<template><h3>Notes</h3><ul><li>The inner pair closes first. The proof for the outer pair uses the two RCCX gates that the pass has just introduced.</li><li>In the first gap q₅ supplies the middle CCX. In the wider gap q₄ controls how q₅ changes. The middle target q₆ can differ even when the ancilla returns to its original value.</li></ul><h3>Sources</h3><ul><li>qiskit/transpiler/passes/optimization/optimize_toffoli_pairs.py, _find_rewrites, _rewrite_pair and _cone.</li><li>test/python/transpiler/test_optimize_toffoli_pairs.py, test_preset_pass_manager and test_rccx_around_rewritten_pair.</li></ul></template>
+<template><h3>Notes</h3><ul>
+<li>RCCX is a relative-phase Toffoli with two controls. A sets q₄ so B can set q₅. The middle CCX needs q₅ to flip q₆. It has no partner to undo an extra phase, so it stays a CCX.</li>
+<li>Read the three digits as q₃, q₅ and q₆. The phase multiplies the amplitude of the whole basis state. The CCX acts on each component of a superposition without measuring the controls.</li>
+<li>The equation isolates B’s factor <em>i</em>. The first A also contributes <em>i</em>, so the full amplitude here is <em>i</em> · <em>i</em> = −1 on both sides of the middle CCX. The second B and second A each contribute −<em>i</em>, restoring the amplitude to 1.</li>
+<li>For every input, only q₆ can change between the two B gates. Only q₅ and q₆ can change between the A gates. Each second RCCX gets its partner’s three output bits unchanged and applies the inverse phase.</li>
+</ul><h3>Sources</h3><ul><li>qiskit/transpiler/passes/optimization/optimize_toffoli_pairs.py, _find_rewrites, _rewrite_pair and _cone.</li><li>test/python/transpiler/test_optimize_toffoli_pairs.py, test_preset_pass_manager and test_rccx_around_rewritten_pair.</li></ul></template>
 </section>
 
 <section class="slide " aria-roledescription="slide" aria-labelledby="heading12" data-slide="12">
