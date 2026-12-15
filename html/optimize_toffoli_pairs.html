@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A circuit-level overview of OptimizeToffoliPairs in three Qiskit commits, with a seven-qubit example, preset integration and benchmark results.">
+<title>Optimize Toffoli pairs | Qiskit transpiler</title>
+<style>:root{
+ --ink:#10182c;--text:#36455f;--dim:#5e708d;--soft:#8195b5;--rule:#dce5f2;--sheet:#f3f6fa;
+ --violet:#793bf2;--tint:#f6f2ff;--lav:#d3c1ff;--green:#008d63;--mint:#30d39c;--blue:#245ff0;--orange:#e55909;
+ --night:#0b1220;--sans:"Avenir Next",Avenir,"Segoe UI",Arial,sans-serif;--mono:Menlo,Consolas,"Liberation Mono",monospace;
+ --serif:"STIX Two Math","STIXGeneral","Times New Roman",serif;
+ color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body,main,h1,h2,h3,p,figure,pre,ol,ul{margin:0;padding:0}
+body{background:#080f20;font-family:var(--sans);color:var(--text);font-size:14px;line-height:1.39;-webkit-font-smoothing:antialiased}
+main{width:960px;margin:auto}
+.slide{width:960px;height:540px;padding:33px 56px 0;background:white;position:relative;isolation:isolate;overflow:hidden}
+h1,h2,h3,b,strong{color:var(--ink);font-weight:600}
+h1{font-size:47px;font-weight:700;line-height:1.2;letter-spacing:-1.35px}
+h2{font-size:24.5px;line-height:1.22;letter-spacing:-.55px;margin-top:4px;white-space:nowrap}
+h3{font-size:16px;line-height:1.22;margin-bottom:5px;letter-spacing:-.18px}
+h2 code{font-size:.91em}
+code,pre{font-family:var(--mono);font-size:.92em}
+code{color:inherit}
+em,.math{font-family:var(--serif);font-size:1.1em;font-style:italic}
+sub,sup{font-size:.7em;line-height:0}
+a{color:inherit;text-decoration:none}
+a:hover,a:focus-visible{text-decoration:underline}
+button{font:inherit}
+.kicker,.label,footer{font-size:9.5px;line-height:1.25;text-transform:uppercase;letter-spacing:1.6px;font-weight:700;color:var(--violet)}
+.label{font-size:9.7px;letter-spacing:1.32px;color:var(--dim)}
+.kicker a{font:600 9.6px var(--mono);letter-spacing:.5px;text-transform:none;color:#6943b9;margin-left:13px}
+.lead{margin-top:11px;font-size:14.4px;line-height:1.38;color:var(--dim)}
+footer{position:absolute;left:56px;right:56px;bottom:19px;display:flex;justify-content:space-between;color:#788fb1;letter-spacing:1.04px;font-weight:500;font-size:8.8px;align-items:baseline}
+.page{font-variant-numeric:tabular-nums;letter-spacing:.35px;font-size:9.5px}
+.body{position:absolute;top:121px;left:56px;right:56px;bottom:51px}
+.box,.lav,.dark,.soft{border-radius:13px}
+.box{border:1px solid var(--rule)}
+.lav{background:var(--tint);border:1px solid var(--lav)}
+.dark{background:var(--night);color:#c2cfe4}
+.soft{background:var(--sheet)}
+.dark .label{color:#9bb1d3}
+.dark b,.dark strong,.dark h3{color:white}
+.green{color:var(--green)}.violet{color:var(--violet)}.blue{color:var(--blue)}.orange{color:var(--orange)}
+.flex{display:flex;align-items:center}
+.grid{display:grid}
+.center{text-align:center}
+svg{display:block;overflow:visible;max-width:100%;font-family:var(--sans)}
+svg .var{font-family:var(--serif);font-style:italic}
+svg .q{font-family:var(--serif)}
+.arrow{display:block;position:relative;height:1.5px;background:currentColor;color:#93a7c6;flex-shrink:0}
+.arrow:after{content:"";position:absolute;right:-1px;top:50%;transform:translateY(-50%);border-left:8px solid currentColor;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
+.num{background:var(--ink);color:white;width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;font-size:13px;font-weight:700;flex-shrink:0}
+.num.success{background:var(--green)}
+.note-line{font-size:13px;color:var(--text);display:flex;align-items:center;justify-content:center;min-height:42px;padding:7px 16px;gap:12px}
+.progress{position:absolute;right:56px;top:32px;display:flex;gap:6px}
+.progress span{font-weight:600;width:17px;height:17px;font-size:9.5px;border-radius:50%;border:1px solid #d2dbeb;display:grid;place-items:center;color:var(--soft)}
+.progress span.done{background:#eee7ff;color:var(--violet);border:0}
+.progress span.current{background:var(--violet);color:white;border:0}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:13px}
+th{text-align:left;color:var(--dim);font-weight:600}
+td,th{padding:9px 12px}
+tr+tr,thead+tbody tr:first-child{border-top:1px solid var(--rule)}
+caption{text-align:left}
+.cover{background:radial-gradient(ellipse at 82% 5%,#192b5b 0%,#111c3e 35%,#0a1022 75%,#080e1e 100%);padding-top:55px;color:#c6d1e3}
+.cover .kicker{color:#93a9ce}
+.cover h1{color:white;margin-top:4px}
+.cover p{font-size:16.6px;line-height:1.36;margin-top:18px;max-width:602px}
+.hero{position:absolute;left:56px;top:231px;display:grid;grid-template-columns:391px 67px 390px;align-items:center}
+.hero figure{border:1px solid #ffffff22;border-radius:14px;background:#ffffff0b;height:237px;padding:12px 21px}
+.hero .arrow{width:44px;justify-self:center}
+.hero .flex{gap:11px;color:#9eb3d2;font-size:11.6px;line-height:1.32}
+.hero strong{display:block;color:#fff;font-size:14px}
+.hero .cost{font-size:41px;font-weight:700;line-height:1.17;color:white;letter-spacing:-1.5px}
+.hero .mint,.mint{color:var(--mint)}
+.hero svg{margin-top:5px}
+.cover .byline{position:absolute;left:56px;bottom:31px;color:#8da3c9;font-size:10.5px}
+.cover .byline code{color:#b2c7e9}
+.rules{top:127px}
+.rule{display:grid;grid-template-columns:218px 220px 44px 220px 1fr;gap:6px;align-items:center;min-height:101px}
+.rule+.rule{border-top:1px solid var(--rule)}
+.rule .arrow{width:27px;justify-self:center}
+.rule .flex{gap:12px}
+.rule h3{font-size:15px;margin-bottom:3px}
+.rule p{font-size:12.6px;color:var(--dim)}
+.rule.headrow{min-height:17px}
+.rule.headrow+.rule{border:0}
+.rule .result{font-size:21px;font-weight:600;color:var(--green);text-align:right}
+.rule .result small{font-size:13.5px}
+.rules .note-line{margin-top:3px;font-size:12.8px}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.columns>.box,.columns>.lav,.columns>.dark{padding:17px 19px}
+.xproof{grid-template-columns:382px 1fr}
+.xproof figure svg{margin:14px auto 12px}
+.truth th,.truth td{text-align:center}
+.truth th{padding:9px 2px;color:var(--text);font-size:14.5px}
+.truth td{padding:7px;font-weight:500;font-size:15px}
+.truth td:last-child,.truth th:last-child{background:#ebf9f3;color:#007f59;font-weight:600}
+.truth{margin:17px 0 18px}
+.formula{background:var(--tint);border-radius:10px;min-height:48px;display:flex;align-items:center;justify-content:center;color:var(--ink);font-family:var(--serif);font-size:21px}
+.xproof .formula{margin:11px 0 12px}
+.xproof p{font-size:13.6px}
+.phasepair{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}
+.phasepair>div{padding:17px 19px}
+.phasepair svg{margin:6px auto 0}
+.phasepair .label{display:flex;justify-content:space-between}
+.phasepair+.lav{padding:17px 20px;display:grid;grid-template-columns:345px 1fr;column-gap:32px;align-items:center;margin-top:16px}
+.phasepair+.lav .formula{background:white;min-height:71px;font-size:21px}
+.phasepair+.lav p{font-size:13.1px}
+.phasepair+.lav h3{font-size:15.5px}
+.search{display:grid;grid-template-columns:425px 393px;gap:30px}
+.search .flex{gap:14px;align-items:flex-start}
+.search .flex+.flex{margin-top:18px}
+.search .flex p{font-size:13.4px;line-height:1.4}
+.search .flex h3{font-size:15.2px}
+.search .num{margin-top:1px}
+.bounds{padding:19px 22px}
+.bounds .label{margin-bottom:4px}
+.bounds .entry{display:flex;align-items:center;gap:19px;padding:12px 0}
+.bounds .entry+.entry{border-top:1px solid #dfd1ff}
+.bounds .entry b{width:83px;flex-shrink:0;text-align:right;font-size:23.5px;color:var(--violet);font-weight:600;line-height:1.2}
+.bounds .entry span{font-size:12.9px}
+.bounds p{font-size:12.5px;margin:8px 0 0}
+.compat{grid-template-columns:526px 1fr}
+.compat>.box,.compat>.lav{padding:17px 18px}
+.compat table{margin-top:13px}
+.compat th,.compat td{padding:10px 7px;font-size:12.7px;line-height:1.33}
+.compat th{background:var(--sheet)}
+.compat td:first-child{width:150px}
+.compat td:nth-child(2){width:84px}
+.compat td b{display:block;margin-bottom:3px;font-weight:600}
+.compat code{font-size:12px}
+.compat .lav p{font-size:13.4px;margin-top:8px}
+.compat .lav h3{font-size:15.4px;margin-top:17px}
+.compat .lav hr{margin:17px 0;border:0;border-top:1px solid var(--lav)}
+.pipeline{display:flex;align-items:center;justify-content:space-between;position:relative;margin-bottom:30px}
+.pipeline code{display:grid;place-items:center;border-radius:11px;border:1px solid var(--rule);background:var(--sheet);height:53px;padding:0 14px;font-size:11.6px}
+.pipeline code.active{background:var(--violet);border-color:var(--violet);color:white;font-weight:700;padding:0 22px;position:relative}
+.pipeline .active:after{content:"";width:1px;height:32px;background:var(--violet);position:absolute;top:100%;left:50%}
+.pipeline .arrow{width:19px;height:1px}
+.pipeline .arrow:after{border-width:3px 0 3px 5px}
+.codepanel{display:grid;grid-template-columns:548px 1fr;gap:17px;padding:17px;border-color:#b399ff}
+pre{font-size:11.15px;line-height:1.75;white-space:pre;background:#fff;padding:14px 15px;border-radius:9px;border:1px solid var(--lav);color:#21304b}
+pre .key{color:#6033c0;font-weight:700}
+pre .api{color:#2055ba}
+pre .literal{color:#008066}
+.tips{padding:4px 4px 0 3px}
+.tips p{font-size:13.2px;margin:5px 0 16px}
+.tips p:last-child{margin-bottom:0}
+.tips h3{font-size:15px}
+.tips code{font-size:12.1px}
+.example figure{margin:auto}
+.example figure svg{margin:0 auto}
+.pairs{display:grid;gap:15px;grid-template-columns:1fr 1fr 1fr;margin-top:13px}
+.pairs>div{border-radius:10px;background:var(--sheet);padding:12px 10px 12px 25px;position:relative;font-size:12.7px}
+.pairs>div:before{content:"";background:var(--tag,var(--ink));width:4px;position:absolute;left:10px;top:13px;bottom:13px;border-radius:3px}
+.pairs b{display:block;margin-bottom:3px;color:var(--tag,var(--ink));font-size:14px}
+.nested{grid-template-columns:543px 1fr;align-items:center}
+.nested figure svg{margin:auto}
+.nested .box{padding:15px 17px}
+.nested .explanation{padding:15px 0;font-size:13px}
+.nested .explanation+.explanation{border-top:1px solid var(--rule)}
+.nested .explanation:last-child{padding-bottom:2px}
+.nested h3{font-size:14.8px}
+.nested .note-line{margin-top:15px}
+.compare{top:106px;grid-template-columns:566px 257px;gap:25px}
+.compare figure{padding-top:2px;height:188px}
+.compare .dark{padding:21px 21px 16px}
+.compare .costs{justify-content:space-between;margin:15px 0 17px;font-size:53px;line-height:1.18;font-weight:700;letter-spacing:-1.6px;color:white}
+.compare .costs .arrow{width:49px;height:2px}
+.compare p{font-size:13.6px;line-height:1.45}
+.compare .calc{padding-top:13px;border-top:1px solid #2d405f;margin-bottom:15px}
+.compare .calc:last-child{margin-bottom:0}
+.compare h3{font-weight:600;font-size:15.6px}
+.compare .label{font-size:9.3px}
+.tests{grid-template-columns:291px 1fr;gap:22px}
+.tests .dark{padding:21px 23px}
+.tests .big{font-weight:700;color:var(--mint);font-size:55px;letter-spacing:-1.2px;line-height:1;margin:24px 0 7px}
+.tests h3{font-size:16px}
+.tests p{font-size:13.8px}
+.tests .dark p{font-size:14.2px;line-height:1.5}
+.tests .dark hr{border:0;border-top:1px solid #33445e;margin:23px 0}
+.tests .box{padding:20px 23px}
+.tests table{margin:17px 0 15px}
+.tests th,.tests td{padding:13px 8px}
+.tests th{background:var(--sheet)}
+.tests .note-line{margin:17px 0 0;font-size:13.2px}
+.benchmark{top:118px}
+.metrics{width:100%;table-layout:fixed;font-size:12.9px}
+.metrics th,.metrics td{padding:6.3px 9px;height:30px}
+.metrics thead th{color:var(--ink);font-size:12.4px;font-weight:600}
+.metrics th:first-child{width:32%}
+.metrics tbody th{font-size:12.6px;font-weight:500;color:var(--text)}
+.metrics tbody tr:first-child{background:var(--sheet);font-weight:600}
+.metrics tbody tr:nth-child(3){background:#f5f1ff}
+.metrics tbody tr:nth-child(3) th,.metrics tbody tr:first-child th{font-weight:700;color:var(--ink)}
+.metrics td{font-size:12.2px}
+.measure{display:grid;grid-template-columns:51px 1fr;gap:9px;align-items:center;text-align:right;font-variant-numeric:tabular-nums}
+.plot{height:11px;position:relative;border-right:1px solid #9aaaca;margin-right:6px}
+.plot span{display:block;position:absolute;top:1px;right:0;height:9px;background:#2f69eb;border-radius:2px 0 0 2px}
+.plot span.up{right:auto;left:100%;background:#e86026}
+.metrics .accent .plot span{background:#7c43ec}
+.sourcenote{margin-top:9px;font-size:10.7px;color:var(--dim)}
+.sourcenote code{font-size:10.6px}
+#tools{display:none;position:absolute;inset:0;z-index:4;background:#070f23ab;justify-content:center;align-items:center}
+#tools.open{display:flex}
+#tools article{width:682px;background:white;border-radius:14px;padding:25px 29px;position:relative}
+#tools h2{font-size:20px;margin:3px 30px 12px 0;white-space:normal}
+#tools h3{font-size:15px;margin:14px 0 3px}
+#tools ul{padding-left:18px;font-size:13.3px}
+#tools li{padding:2px 0;overflow-wrap:anywhere}
+#close{position:absolute;right:13px;top:11px;background:transparent;color:var(--text);border:none;font-size:22px;cursor:pointer}
+#tools .help{font-size:12px;border-top:1px solid var(--rule);margin-top:18px;padding-top:12px;color:var(--dim)}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@media screen{
+ html.ready,html.ready body{width:100%;height:100%;overflow:hidden}
+ .ready main{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(var(--fit));transform-origin:center center;height:540px}
+ .ready .slide:not(.active){display:none}
+}
+@page{size:960px 540px;margin:0}
+@media print{
+ html,body,main{margin:0;width:960px;background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .slide{display:block;break-after:page;page-break-inside:avoid}
+ .slide:last-of-type{break-after:auto}
+ #tools,.sr{display:none!important}
+}
+
+.ready main{touch-action:pan-y pinch-zoom}
+</style></head>
+<body>
+<main aria-label="Optimize Toffoli pairs" aria-roledescription="presentation">
+<section class="slide cover" aria-roledescription="slide" aria-labelledby="heading1" data-slide="1">
+<div class="kicker">Qiskit transpiler &nbsp; / &nbsp; A new optimization pass</div><h1 id="heading1">Optimize Toffoli pairs</h1><p>The opt-in <code>OptimizeToffoliPairs</code> pass can reduce the CX cost of two Toffoli (CCX) gates with the same controls and target</p>
+<div class="hero">
+<figure><div class="flex"><span class="cost">12</span><div><strong>CX gates</strong>Two Toffolis with an X on one control</div></div>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="X on a between two CCX(a,b,t) gates" viewBox="0 0 346 157" width="346" height="157"><title>X on a between two CCX(a,b,t) gates</title><path d="M35 43L337 43" stroke="#3b5279" stroke-width="1" fill="none" /><text x="24" y="43" font-size="15" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#9db2d4">a</text><path d="M35 83L337 83" stroke="#3b5279" stroke-width="1" fill="none" /><text x="24" y="83" font-size="15" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#9db2d4">b</text><path d="M35 123L337 123" stroke="#3b5279" stroke-width="1" fill="none" /><text x="24" y="123" font-size="15" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#9db2d4">t</text><rect x="52.0" y="24.8" width="44" height="116.4" rx="10.6" fill="#162646" stroke="#4973b8" /><text x="74" y="13.556000000000001" font-size="11.6" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="#5e99ff">CCX</text><path d="M74 43L74 123" stroke="#5e99ff" stroke-width="1.6" fill="none" /><circle cx="74" cy="43" r="5.1" fill="#5e99ff"/><circle cx="74" cy="83" r="5.1" fill="#5e99ff"/><circle cx="74" cy="123" r="10.6" fill="#5e99ff"/><path d="M67.4 123.0L80.6 123.0" stroke="#0c1426" stroke-width="1.45" fill="none" /><path d="M74.0 116.4L74.0 129.6" stroke="#0c1426" stroke-width="1.45" fill="none" /><rect x="280.0" y="24.8" width="44" height="116.4" rx="10.6" fill="#412711" stroke="#bb6a25" /><text x="302" y="13.556000000000001" font-size="11.6" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="#ff973e">CCX</text><path d="M302 43L302 123" stroke="#ff973e" stroke-width="1.6" fill="none" /><circle cx="302" cy="43" r="5.1" fill="#ff973e"/><circle cx="302" cy="83" r="5.1" fill="#ff973e"/><circle cx="302" cy="123" r="10.6" fill="#ff973e"/><path d="M295.4 123.0L308.6 123.0" stroke="#0c1426" stroke-width="1.45" fill="none" /><path d="M302.0 116.4L302.0 129.6" stroke="#0c1426" stroke-width="1.45" fill="none" /><rect x="176.0" y="30.0" width="26.0" height="26.0" rx="5.72" fill="#b6c4dc" stroke="none" /><text x="189" y="43.35" font-size="15.1" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="#0c1426">X</text></svg></figure>
+<span class="arrow" aria-hidden="true"></span>
+<figure><div class="flex"><span class="cost mint">1</span><div><strong>CX gate</strong>The X stays. The other control drives the CX.</div></div>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="X on a, then CX from b to t" viewBox="0 0 346 157" width="346" height="157"><title>X on a, then CX from b to t</title><path d="M35 43L337 43" stroke="#3b5279" stroke-width="1" fill="none" /><text x="24" y="43" font-size="15" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#9db2d4">a</text><path d="M35 83L337 83" stroke="#3b5279" stroke-width="1" fill="none" /><text x="24" y="83" font-size="15" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#9db2d4">b</text><path d="M35 123L337 123" stroke="#3b5279" stroke-width="1" fill="none" /><text x="24" y="123" font-size="15" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#9db2d4">t</text><rect x="52.0" y="24.8" width="44" height="116.4" rx="10.6" fill="none" stroke="#647fa6" stroke-dasharray="3 3"/><rect x="280.0" y="64.8" width="44" height="76.4" rx="10.6" fill="#113735" stroke="#299e81" /><text x="302" y="53.556" font-size="11.6" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="#35d69e">CX</text><path d="M302 83L302 123" stroke="#35d69e" stroke-width="1.6" fill="none" /><circle cx="302" cy="83" r="5.1" fill="#35d69e"/><circle cx="302" cy="123" r="10.6" fill="#35d69e"/><path d="M295.4 123.0L308.6 123.0" stroke="#0c1426" stroke-width="1.45" fill="none" /><path d="M302.0 116.4L302.0 129.6" stroke="#0c1426" stroke-width="1.45" fill="none" /><rect x="176.0" y="30.0" width="26.0" height="26.0" rx="5.72" fill="#b6c4dc" stroke="none" /><text x="189" y="43.35" font-size="15.1" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="#0c1426">X</text></svg></figure>
+</div>
+<div class="byline">Standard CX decomposition before further optimization &nbsp; / &nbsp; 14 December 2026</div>
+
+<template><h3>Notes</h3><ul><li>The short example shows a flip on one control between two Toffoli gates. The target then depends only on the other control.</li><li>Use the arrow keys to navigate. Press N to close or reopen these notes.</li></ul><h3>Sources</h3><ul><li>Qiskit commits <a href="https://github.com/masterFoad/qiskit/commit/28c208fd1941b37f1b39414d4af60d87b567610f" target="_blank" rel="noopener noreferrer" title="Open commit 28c208fd1941b37f1b39414d4af60d87b567610f">28c208fd1</a>, <a href="https://github.com/masterFoad/qiskit/commit/a36534cf6bca7d3542dc48677530304bb79f1f38" target="_blank" rel="noopener noreferrer" title="Open commit a36534cf6bca7d3542dc48677530304bb79f1f38">a36534cf6</a> and <a href="https://github.com/masterFoad/qiskit/commit/6245bb73680af31058929ecd6b8a5fe7ce269604" target="_blank" rel="noopener noreferrer" title="Open commit 6245bb73680af31058929ecd6b8a5fe7ce269604">6245bb736</a> on the optimize-toffoli-pairs branch.</li><li>qiskit/transpiler/passes/optimization/optimize_toffoli_pairs.py, OptimizeToffoliPairs examples. Each standard CCX takes six CX gates.</li></ul></template>
+</section>
+
+<section class="slide " aria-roledescription="slide" aria-labelledby="heading2" data-slide="2">
+<header><div class="kicker">Commit 1 of 3 &nbsp; / &nbsp; The new pass<a href="https://github.com/masterFoad/qiskit/commit/28c208fd1941b37f1b39414d4af60d87b567610f" target="_blank" rel="noopener noreferrer" title="Open commit 28c208fd1941b37f1b39414d4af60d87b567610f">28c208fd1</a></div><h2 id="heading2">Three ways to simplify a Toffoli pair</h2><p class="lead">The gates between the two CCXs form the gap. The pass keeps them in place</p></header>
+<div class="body rules"><div class="rule headrow label"><span>Rewrite</span><span class="center">Input</span><span></span><span class="center">Output</span><span style="text-align:right">Pair cost</span></div>
+<div class="rule"><div class="flex"><span class="num">1</span><div><h3>Remove both CCXs</h3><p>A CX flips the same target.</p></div></div>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CX from x to t between two CCX(a,b,t) gates" viewBox="0 0 220 94" width="220" height="94"><title>CX from x to t between two CCX(a,b,t) gates</title><path d="M24 12L214 12" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="13" y="12" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">a</text><path d="M24 35L214 35" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="13" y="35" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">b</text><path d="M24 58L214 58" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="13" y="58" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">t</text><path d="M24 81L214 81" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="13" y="81" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">x</text><rect x="41.0" y="0.0" width="26" height="70.0" rx="7.0" fill="#e0eaff" stroke="#88acff" /><path d="M54 12L54 58" stroke="#245ff0" stroke-width="1.3" fill="none" /><circle cx="54" cy="12" r="3.3" fill="#245ff0"/><circle cx="54" cy="35" r="3.3" fill="#245ff0"/><circle cx="54" cy="58" r="6.95" fill="#245ff0"/><path d="M49.7 58.0L58.3 58.0" stroke="white" stroke-width="1.15" fill="none" /><path d="M54.0 53.7L54.0 62.3" stroke="white" stroke-width="1.15" fill="none" /><rect x="171.0" y="0.0" width="26" height="70.0" rx="7.0" fill="#ffead9" stroke="#ffac72" /><path d="M184 12L184 58" stroke="#e45908" stroke-width="1.3" fill="none" /><circle cx="184" cy="12" r="3.3" fill="#e45908"/><circle cx="184" cy="35" r="3.3" fill="#e45908"/><circle cx="184" cy="58" r="6.95" fill="#e45908"/><path d="M179.7 58.0L188.3 58.0" stroke="white" stroke-width="1.15" fill="none" /><path d="M184.0 53.7L184.0 62.3" stroke="white" stroke-width="1.15" fill="none" /><path d="M119 58L119 81" stroke="#44546e" stroke-width="1.3" fill="none" /><circle cx="119" cy="81" r="3.3" fill="#44546e"/><circle cx="119" cy="58" r="6.95" fill="#44546e"/><path d="M114.7 58.0L123.3 58.0" stroke="white" stroke-width="1.15" fill="none" /><path d="M119.0 53.7L119.0 62.3" stroke="white" stroke-width="1.15" fill="none" /></svg><span class="arrow" aria-hidden="true"></span><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CX from x to t alone" viewBox="0 0 220 94" width="220" height="94"><title>CX from x to t alone</title><path d="M24 12L214 12" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="13" y="12" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">a</text><path d="M24 35L214 35" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="13" y="35" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">b</text><path d="M24 58L214 58" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="13" y="58" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">t</text><path d="M24 81L214 81" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="13" y="81" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">x</text><path d="M119 58L119 81" stroke="#44546e" stroke-width="1.3" fill="none" /><circle cx="119" cy="81" r="3.3" fill="#44546e"/><circle cx="119" cy="58" r="6.95" fill="#44546e"/><path d="M114.7 58.0L123.3 58.0" stroke="white" stroke-width="1.15" fill="none" /><path d="M119.0 53.7L119.0 62.3" stroke="white" stroke-width="1.15" fill="none" /></svg><div class="result">0 <small>CX</small></div></div><div class="rule"><div class="flex"><span class="num">2</span><div><h3>Use one CX</h3><p>An X flips one control.</p></div></div>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="X on a between two CCX(a,b,t) gates" viewBox="0 0 220 94" width="220" height="94"><title>X on a between two CCX(a,b,t) gates</title><path d="M24 22L214 22" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="13" y="22" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">a</text><path d="M24 47L214 47" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="13" y="47" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">b</text><path d="M24 72L214 72" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="13" y="72" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">t</text><rect x="41.0" y="10.0" width="26" height="74.0" rx="7.0" fill="#e0eaff" stroke="#88acff" /><path d="M54 22L54 72" stroke="#245ff0" stroke-width="1.3" fill="none" /><circle cx="54" cy="22" r="3.3" fill="#245ff0"/><circle cx="54" cy="47" r="3.3" fill="#245ff0"/><circle cx="54" cy="72" r="6.95" fill="#245ff0"/><path d="M49.7 72.0L58.3 72.0" stroke="white" stroke-width="1.15" fill="none" /><path d="M54.0 67.7L54.0 76.3" stroke="white" stroke-width="1.15" fill="none" /><rect x="171.0" y="10.0" width="26" height="74.0" rx="7.0" fill="#ffead9" stroke="#ffac72" /><path d="M184 22L184 72" stroke="#e45908" stroke-width="1.3" fill="none" /><circle cx="184" cy="22" r="3.3" fill="#e45908"/><circle cx="184" cy="47" r="3.3" fill="#e45908"/><circle cx="184" cy="72" r="6.95" fill="#e45908"/><path d="M179.7 72.0L188.3 72.0" stroke="white" stroke-width="1.15" fill="none" /><path d="M184.0 67.7L184.0 76.3" stroke="white" stroke-width="1.15" fill="none" /><rect x="110.5" y="13.5" width="17.0" height="17.0" rx="3.74" fill="#44546e" stroke="none" /><text x="119" y="22.35" font-size="9.9" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="white">X</text></svg><span class="arrow" aria-hidden="true"></span><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="X on a, then CX from b to t" viewBox="0 0 220 94" width="220" height="94"><title>X on a, then CX from b to t</title><path d="M24 22L214 22" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="13" y="22" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">a</text><path d="M24 47L214 47" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="13" y="47" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">b</text><path d="M24 72L214 72" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="13" y="72" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">t</text><rect x="171.0" y="35.0" width="26" height="49.0" rx="7.0" fill="#dbf8eb" stroke="#70cfad" /><path d="M184 47L184 72" stroke="#008e63" stroke-width="1.3" fill="none" /><circle cx="184" cy="47" r="3.3" fill="#008e63"/><circle cx="184" cy="72" r="6.95" fill="#008e63"/><path d="M179.7 72.0L188.3 72.0" stroke="white" stroke-width="1.15" fill="none" /><path d="M184.0 67.7L184.0 76.3" stroke="white" stroke-width="1.15" fill="none" /><rect x="110.5" y="13.5" width="17.0" height="17.0" rx="3.74" fill="#44546e" stroke="none" /><text x="119" y="22.35" font-size="9.9" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="white">X</text></svg><div class="result">1 <small>CX</small></div></div><div class="rule"><div class="flex"><span class="num">3</span><div><h3>Use two RCCXs</h3><p>An RZ rotates the target.</p></div></div>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RZ on t between two CCX(a,b,t) gates" viewBox="0 0 220 94" width="220" height="94"><title>RZ on t between two CCX(a,b,t) gates</title><path d="M24 22L214 22" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="13" y="22" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">a</text><path d="M24 47L214 47" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="13" y="47" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">b</text><path d="M24 72L214 72" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="13" y="72" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">t</text><rect x="41.0" y="10.0" width="26" height="74.0" rx="7.0" fill="#e0eaff" stroke="#88acff" /><path d="M54 22L54 72" stroke="#245ff0" stroke-width="1.3" fill="none" /><circle cx="54" cy="22" r="3.3" fill="#245ff0"/><circle cx="54" cy="47" r="3.3" fill="#245ff0"/><circle cx="54" cy="72" r="6.95" fill="#245ff0"/><path d="M49.7 72.0L58.3 72.0" stroke="white" stroke-width="1.15" fill="none" /><path d="M54.0 67.7L54.0 76.3" stroke="white" stroke-width="1.15" fill="none" /><rect x="171.0" y="10.0" width="26" height="74.0" rx="7.0" fill="#ffead9" stroke="#ffac72" /><path d="M184 22L184 72" stroke="#e45908" stroke-width="1.3" fill="none" /><circle cx="184" cy="22" r="3.3" fill="#e45908"/><circle cx="184" cy="47" r="3.3" fill="#e45908"/><circle cx="184" cy="72" r="6.95" fill="#e45908"/><path d="M179.7 72.0L188.3 72.0" stroke="white" stroke-width="1.15" fill="none" /><path d="M184.0 67.7L184.0 76.3" stroke="white" stroke-width="1.15" fill="none" /><rect x="100.45" y="63.5" width="37.1" height="17.0" rx="3.74" fill="#44546e" stroke="none" /><text x="119" y="72.35" font-size="8.3" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="white">Rz(θ)</text></svg><span class="arrow" aria-hidden="true"></span><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RZ on t between two RCCX(a,b,t) gates" viewBox="0 0 220 94" width="220" height="94"><title>RZ on t between two RCCX(a,b,t) gates</title><path d="M24 22L214 22" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="13" y="22" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">a</text><path d="M24 47L214 47" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="13" y="47" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">b</text><path d="M24 72L214 72" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="13" y="72" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">t</text><rect x="41.0" y="10.0" width="26" height="74.0" rx="7.0" fill="#efe8ff" stroke="#b59bff" /><path d="M54 22L54 72" stroke="#793bf2" stroke-width="1.3" fill="none" /><circle cx="54" cy="22" r="3.3" fill="#793bf2"/><circle cx="54" cy="47" r="3.3" fill="#793bf2"/><rect x="45.5" y="63.5" width="17.0" height="17.0" rx="3.74" fill="#793bf2" stroke="none" /><text x="54" y="72.35" font-size="9.9" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="white">R</text><rect x="171.0" y="10.0" width="26" height="74.0" rx="7.0" fill="#efe8ff" stroke="#b59bff" /><path d="M184 22L184 72" stroke="#793bf2" stroke-width="1.3" fill="none" /><circle cx="184" cy="22" r="3.3" fill="#793bf2"/><circle cx="184" cy="47" r="3.3" fill="#793bf2"/><rect x="175.5" y="63.5" width="17.0" height="17.0" rx="3.74" fill="#793bf2" stroke="none" /><text x="184" y="72.35" font-size="9.9" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="white">R</text><rect x="100.45" y="63.5" width="37.1" height="17.0" rx="3.74" fill="#44546e" stroke="none" /><text x="119" y="72.35" font-size="8.3" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="white">Rz(θ)</text></svg><div class="result">6 <small>CX</small></div></div>
+<div class="lav note-line"><span>Each CCX costs <b>6 CX</b> gates. Each relative-phase Toffoli (RCCX) costs <b>3 CX</b> gates. The counts exclude the gap.</span></div></div>
+<footer><span>Toffoli pair optimization &nbsp; / &nbsp; Qiskit transpiler</span><span class="page">2 / 12</span></footer>
+<template><h3>Notes</h3><ul><li>Read time from left to right. A filled dot marks a control. The circled plus marks a target flip. R marks the target of a relative-phase Toffoli.</li><li>In the top row the remaining CX belongs to the gap. Its cost stays outside the pair cost in the last column.</li></ul><h3>Sources</h3><ul><li><a href="https://github.com/masterFoad/qiskit/commit/28c208fd1941b37f1b39414d4af60d87b567610f" target="_blank" rel="noopener noreferrer" title="Open commit 28c208fd1941b37f1b39414d4af60d87b567610f">28c208fd1</a> introduces the public TransformationPass and the three rewrites in qiskit/transpiler/passes/optimization/optimize_toffoli_pairs.py.</li><li>test/python/transpiler/test_optimize_toffoli_pairs.py, test_remove_pair_around_gate_on_target, test_flipped_control_leaves_cx and test_rccx_around_diagonal_gate.</li></ul></template>
+</section>
+
+<section class="slide " aria-roledescription="slide" aria-labelledby="heading3" data-slide="3">
+<header><div class="kicker">The proof &nbsp; / &nbsp; One CX</div><h2 id="heading3">Why flipping one control leaves a single CX</h2><p class="lead">A Toffoli flips its target only when both controls are 1</p></header>
+<div class="body grid columns xproof">
+<figure class="box"><div class="label">Two CCXs on the same target</div><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="X on a between two CCX(a,b,t) gates" viewBox="0 0 342 142" width="342" height="142"><title>X on a between two CCX(a,b,t) gates</title><path d="M25 40L333 40" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="14" y="40" font-size="15" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">a</text><path d="M25 78L333 78" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="14" y="78" font-size="15" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">b</text><path d="M25 116L333 116" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="14" y="116" font-size="15" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">t</text><rect x="49.0" y="24.0" width="46" height="108.0" rx="9.3" fill="#e0eaff" stroke="#88acff" /><text x="72" y="12.817999999999998" font-size="11.6" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="#245ff0">CCX</text><path d="M72 40L72 116" stroke="#245ff0" stroke-width="1.6" fill="none" /><circle cx="72" cy="40" r="4.5" fill="#245ff0"/><circle cx="72" cy="78" r="4.5" fill="#245ff0"/><circle cx="72" cy="116" r="9.3" fill="#245ff0"/><path d="M66.2 116.0L77.8 116.0" stroke="white" stroke-width="1.45" fill="none" /><path d="M72.0 110.2L72.0 121.8" stroke="white" stroke-width="1.45" fill="none" /><rect x="262.0" y="24.0" width="46" height="108.0" rx="9.3" fill="#ffead9" stroke="#ffac72" /><text x="285" y="12.817999999999998" font-size="11.6" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="#e45908">CCX</text><path d="M285 40L285 116" stroke="#e45908" stroke-width="1.6" fill="none" /><circle cx="285" cy="40" r="4.5" fill="#e45908"/><circle cx="285" cy="78" r="4.5" fill="#e45908"/><circle cx="285" cy="116" r="9.3" fill="#e45908"/><path d="M279.2 116.0L290.8 116.0" stroke="white" stroke-width="1.45" fill="none" /><path d="M285.0 110.2L285.0 121.8" stroke="white" stroke-width="1.45" fill="none" /><rect x="166.6" y="28.6" width="22.8" height="22.8" rx="5.016" fill="#44546e" stroke="none" /><text x="178" y="40.35" font-size="13.2" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="white">X</text></svg>
+<p>The first CCX flips <em>t</em> when <em>a</em> and <em>b</em> are both 1. After X flips <em>a</em>, the second CCX tests the opposite value of <em>a</em>.</p>
+<div class="formula"><span>(<i>a</i> ∧ <i>b</i>) ⊕ (¬<i>a</i> ∧ <i>b</i>) = <i>b</i></span></div>
+<p>If <em>b</em> is 1, exactly one gate flips the target. If <em>b</em> is 0, neither does.</p></figure>
+<div class="box"><div class="label">Target flips for each control input</div>
+<table class="truth"><thead><tr><th><em>a</em></th><th><em>b</em></th><th>First CCX</th><th>Second CCX</th><th>Net flip</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td></tr><tr><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>1</td><td>1</td><td>1</td><td>0</td><td>1</td></tr></tbody></table>
+<h3 class="green">The net flip always equals <em>b</em></h3>
+<p>Qiskit keeps X on <em>a</em> and replaces the second Toffoli with CX from <em>b</em> to <em>t</em>. This works for either starting value of <em>t</em>.</p></div>
+</div>
+<footer><span>Toffoli pair optimization &nbsp; / &nbsp; Qiskit transpiler</span><span class="page">3 / 12</span></footer>
+<template><h3>Notes</h3><ul><li>The table summarizes both target inputs at once. Each row shows which gates flip the target, so XOR gives the net flip.</li><li>The implementation compares the original sequence with the gap alone, then tries a CX from either control after the gap.</li></ul><h3>Sources</h3><ul><li>qiskit/transpiler/passes/optimization/optimize_toffoli_pairs.py, _rewrite_pair, _truth_tables and _apply.</li><li>test/python/transpiler/test_optimize_toffoli_pairs.py, test_flipped_control_leaves_cx and test_cx_replaces_second_toffoli_gate.</li></ul></template>
+</section>
+
+<section class="slide " aria-roledescription="slide" aria-labelledby="heading4" data-slide="4">
+<header><div class="kicker">The proof &nbsp; / &nbsp; Relative phase</div><h2 id="heading4">When do the extra phases cancel?</h2><p class="lead">An RCCX flips the same bits as a CCX, but it can also change the phase of a basis state</p></header>
+<div class="body"><div class="phasepair">
+<div class="box"><div class="label">Original pair <span>12 CX</span></div><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RZ on t between two CCX(a,b,t) gates" viewBox="0 0 372 139" width="372" height="139"><title>RZ on t between two CCX(a,b,t) gates</title><path d="M31 40L362 40" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="20" y="40" font-size="15" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">a</text><path d="M31 77L362 77" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="20" y="77" font-size="15" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">b</text><path d="M31 114L362 114" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="20" y="114" font-size="15" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">t</text><rect x="61.0" y="24.3" width="46" height="105.4" rx="9.1" fill="#e0eaff" stroke="#88acff" /><text x="84" y="13.166" font-size="11.6" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="#245ff0">CCX</text><path d="M84 40L84 114" stroke="#245ff0" stroke-width="1.6" fill="none" /><circle cx="84" cy="40" r="4.4" fill="#245ff0"/><circle cx="84" cy="77" r="4.4" fill="#245ff0"/><circle cx="84" cy="114" r="9.1" fill="#245ff0"/><path d="M78.4 114.0L89.6 114.0" stroke="white" stroke-width="1.45" fill="none" /><path d="M84.0 108.4L84.0 119.6" stroke="white" stroke-width="1.45" fill="none" /><rect x="286.0" y="24.3" width="46" height="105.4" rx="9.1" fill="#ffead9" stroke="#ffac72" /><text x="309" y="13.166" font-size="11.6" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="#e45908">CCX</text><path d="M309 40L309 114" stroke="#e45908" stroke-width="1.6" fill="none" /><circle cx="309" cy="40" r="4.4" fill="#e45908"/><circle cx="309" cy="77" r="4.4" fill="#e45908"/><circle cx="309" cy="114" r="9.1" fill="#e45908"/><path d="M303.4 114.0L314.6 114.0" stroke="white" stroke-width="1.45" fill="none" /><path d="M309.0 108.4L309.0 119.6" stroke="white" stroke-width="1.45" fill="none" /><rect x="171.7" y="102.85" width="48.6" height="22.3" rx="4.906000000000001" fill="#44546e" stroke="none" /><text x="196" y="114.35" font-size="10.9" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="white">Rz(θ)</text></svg></div>
+<div class="box"><div class="label">Relative-phase pair <span class="green">6 CX</span></div><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RZ on t between two RCCX(a,b,t) gates" viewBox="0 0 372 139" width="372" height="139"><title>RZ on t between two RCCX(a,b,t) gates</title><path d="M31 40L362 40" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="20" y="40" font-size="15" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">a</text><path d="M31 77L362 77" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="20" y="77" font-size="15" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">b</text><path d="M31 114L362 114" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="20" y="114" font-size="15" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">t</text><rect x="61.0" y="24.3" width="46" height="105.4" rx="9.1" fill="#efe8ff" stroke="#b59bff" /><text x="84" y="13.166" font-size="11.6" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="#793bf2">RCCX</text><path d="M84 40L84 114" stroke="#793bf2" stroke-width="1.6" fill="none" /><circle cx="84" cy="40" r="4.4" fill="#793bf2"/><circle cx="84" cy="77" r="4.4" fill="#793bf2"/><rect x="72.85" y="102.85" width="22.3" height="22.3" rx="4.906000000000001" fill="#793bf2" stroke="none" /><text x="84" y="114.35" font-size="12.9" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="white">R</text><rect x="286.0" y="24.3" width="46" height="105.4" rx="9.1" fill="#efe8ff" stroke="#b59bff" /><text x="309" y="13.166" font-size="11.6" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="#793bf2">RCCX</text><path d="M309 40L309 114" stroke="#793bf2" stroke-width="1.6" fill="none" /><circle cx="309" cy="40" r="4.4" fill="#793bf2"/><circle cx="309" cy="77" r="4.4" fill="#793bf2"/><rect x="297.85" y="102.85" width="22.3" height="22.3" rx="4.906000000000001" fill="#793bf2" stroke="none" /><text x="309" y="114.35" font-size="12.9" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="white">R</text><rect x="171.7" y="102.85" width="48.6" height="22.3" rx="4.906000000000001" fill="#44546e" stroke="none" /><text x="196" y="114.35" font-size="10.9" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="white">Rz(θ)</text></svg></div></div>
+<div class="lav"><div><div class="label violet" style="margin-bottom:9px">Phase factors around the gap</div>
+<div class="formula"><span><i>D</i><sup>†</sup> R<sub>z</sub>(θ) <i>D</i> = R<sub>z</sub>(θ)</span></div></div>
+<div><h3>The Z rotation leaves every bit unchanged</h3>
+<p>The extra phase <em>D</em> depends on <em>a</em> ∧ <em>b</em> and <em>a</em> ∧ <em>t</em>. The pass checks that the gap preserves both values for every input. Here it does, so the two phases cancel for any angle θ.</p></div></div>
+<div class="center" style="font-size:13px;margin-top:16px"><b class="green">The full circuit keeps its exact unitary, including global phase.</b></div></div>
+<footer><span>Toffoli pair optimization &nbsp; / &nbsp; Qiskit transpiler</span><span class="page">4 / 12</span></footer>
+<template><h3>Notes</h3><ul><li>Write RCCX as CCX times a diagonal phase D. Both gates are self-inverse, so the same RCCX also equals D† times CCX. Choosing opposite forms at the two ends places the phase factors around the gap.</li><li>The pass checks both possible control orders. A diagonal gate such as RZ commutes with D. A gate that reads a tracked qubit only as a control also leaves its bit unchanged.</li></ul><h3>Sources</h3><ul><li>qiskit/transpiler/passes/optimization/optimize_toffoli_pairs.py, _rewrite_pair and _cone with phases=True.</li><li>qiskit/circuit/library/standard_gates/x.py, RCCXGate matrix and decomposition.</li></ul></template>
+</section>
+
+<section class="slide " aria-roledescription="slide" aria-labelledby="heading5" data-slide="5">
+<header><div class="kicker">Architecture</div><h2 id="heading5">How the pass keeps the search linear</h2><p class="lead">Fixed limits bound the work per candidate and the total number of gates the search visits</p></header>
+<div class="body grid search"><div><div class="flex"><span class="num">1</span><div><h3>Find matching CCX gates</h3><p>After cancelling adjacent inverse gates, the pass scans in topological order. It matches the same target and the same two controls in either order.</p></div></div><div class="flex"><span class="num">2</span><div><h3>Trace the relevant gates backward</h3><p>Starting at the second CCX, the pass follows the qubits that can affect the proof. It skips unrelated gates.</p></div></div><div class="flex"><span class="num">3</span><div><h3>Check every relevant basis input</h3><p>Bitwise operations update a full truth table at once. The pass tests the output bits first, then the relative phases if needed.</p></div></div><div class="flex"><span class="num success">4</span><div><h3>Apply each proven rewrite</h3><p>Later checks use the updated circuit. The pass skips a rewrite if its proof depends on an unsupported operation, such as a measurement or reset.</p></div></div></div>
+<div class="bounds lav"><div class="label violet">Search limits</div><div class="entry"><b>2</b><span>recent unmatched CCXs per choice of controls and target</span></div><div class="entry"><b>1,024</b><span>gates per gap, including gates on unrelated qubits</span></div><div class="entry"><b>12</b><span>qubits per proof, for at most 4,096 basis inputs</span></div><div class="entry"><b>64<em>N</em></b><span>visits to gates in the gaps for a circuit of <em>N</em> gates</span></div>
+<p>These limits can make the pass miss a valid rewrite. Every rewrite it accepts still preserves the exact unitary.</p></div></div>
+<footer><span>Toffoli pair optimization &nbsp; / &nbsp; Qiskit transpiler</span><span class="page">5 / 12</span></footer>
+<template><h3>Notes</h3><ul><li>A match uses each CCX at most once. The search tries the most recent candidate first and stops when it spends the circuit-wide budget.</li><li>The permutation proof handles X, CX and CCX. The phase proof also handles RCCX and standard diagonal gates. A measurement, reset or barrier blocks a proof that depends on it.</li></ul><h3>Sources</h3><ul><li>qiskit/transpiler/passes/optimization/optimize_toffoli_pairs.py, _find_rewrites, _cone and _truth_tables. The search constants are _MAX_CANDIDATES, _MAX_GAP, _MAX_CONE_QUBITS and _WORK_PER_GATE.</li></ul></template>
+</section>
+
+<section class="slide " aria-roledescription="slide" aria-labelledby="heading6" data-slide="6">
+<header><div class="kicker">Commit 2 of 3 &nbsp; / &nbsp; Gate compatibility<a href="https://github.com/masterFoad/qiskit/commit/a36534cf6bca7d3542dc48677530304bb79f1f38" target="_blank" rel="noopener noreferrer" title="Open commit a36534cf6bca7d3542dc48677530304bb79f1f38">a36534cf6</a></div><h2 id="heading6">Which replacement gates can the circuit use?</h2><p class="lead">When a target or basis is given, the pass checks that each new gate is native or that Qiskit can translate it</p></header>
+<div class="body grid columns compat">
+<div class="box"><div class="label">Examples from the compatibility tests</div>
+<table><thead><tr><th>Basis gates</th><th>New gate</th><th>Decision</th></tr></thead>
+<tbody>
+<tr><td><code>ccx, x</code></td><td>CX</td><td><b>Keep the pair</b>Qiskit cannot express CX here.</td></tr>
+<tr><td><code>ccx, x, h, cz</code></td><td>CX</td><td><b class="green">Allow the rewrite</b>H and CZ can implement CX.</td></tr>
+<tr><td><code>cx, csx, z, sdg</code></td><td>RCCX</td><td><b>Keep the pair</b>Qiskit can decompose CCX here but cannot translate RCCX.</td></tr>
+</tbody></table>
+<p style="font-size:12.8px;margin:14px 6px 0">A native <code>ccx</code> rules out only the RCCX rewrite. The pass can still remove the pair or use a compatible CX.</p></div>
+<div class="lav"><div class="label violet">Checks before rewriting</div>
+<h3>Only standard CCXs count</h3>
+<p>The pass requires two standard, top-level CCXs before it cancels inverse gates. A custom gate named <code>ccx</code> does not count.</p>
+<hr>
+<h3>The target takes precedence</h3>
+<p>If the caller supplies both <code>target</code> and <code>basis_gates</code>, the pass uses the target’s operation names.</p>
+<p><code>BasisTranslator</code> checks each proposed gate at most once per run.</p>
+</div></div>
+<footer><span>Toffoli pair optimization &nbsp; / &nbsp; Qiskit transpiler</span><span class="page">6 / 12</span></footer>
+<template><h3>Notes</h3><ul><li>The check runs before layout and uses gate names. It does not test a specific physical connection between qubits.</li><li>The examples for CX use X on a control. The RCCX example uses the target of the pair as the control of a CX on another qubit.</li></ul><h3>Sources</h3><ul><li><a href="https://github.com/masterFoad/qiskit/commit/a36534cf6bca7d3542dc48677530304bb79f1f38" target="_blank" rel="noopener noreferrer" title="Open commit a36534cf6bca7d3542dc48677530304bb79f1f38">a36534cf6</a>, OptimizeToffoliPairs._can_use and run in qiskit/transpiler/passes/optimization/optimize_toffoli_pairs.py.</li><li>test/python/transpiler/test_optimize_toffoli_pairs.py, test_non_native_cx, test_custom_gate_named_ccx, test_target_replaces_basis_gates and test_basis_supports_ccx_decomposition_but_not_rccx.</li></ul></template>
+</section>
+
+<section class="slide " aria-roledescription="slide" aria-labelledby="heading7" data-slide="7">
+<header><div class="kicker">Commit 3 of 3 &nbsp; / &nbsp; Preset integration<a href="https://github.com/masterFoad/qiskit/commit/6245bb73680af31058929ecd6b8a5fe7ce269604" target="_blank" rel="noopener noreferrer" title="Open commit 6245bb73680af31058929ecd6b8a5fe7ce269604">6245bb736</a></div><h2 id="heading7">Run the pass before Qiskit decomposes the Toffolis</h2><p class="lead">The pass is opt-in. Add it to <code>pre_init</code> while the circuit still contains CCX gates</p></header>
+<div class="body" style="top:130px"><div class="pipeline"><code class="active">pre_init</code><span class="arrow" aria-hidden="true"></span><code class="">init</code><span class="arrow" aria-hidden="true"></span><code class="">layout</code><span class="arrow" aria-hidden="true"></span><code class="">routing</code><span class="arrow" aria-hidden="true"></span><code class="">translation</code><span class="arrow" aria-hidden="true"></span><code class="">optimization</code><span class="arrow" aria-hidden="true"></span><code class="">scheduling</code></div>
+<div class="lav codepanel"><pre aria-label="Python example using the Clifford plus T basis"><span class="key">from</span> qiskit.transpiler <span class="key">import</span> PassManager, generate_preset_pass_manager
+<span class="key">from</span> qiskit.transpiler.passes <span class="key">import</span> OptimizeToffoliPairs
+
+basis = [<span class="literal">"cx"</span>, <span class="literal">"h"</span>, <span class="literal">"t"</span>, <span class="literal">"tdg"</span>]
+pm = <span class="api">generate_preset_pass_manager</span>(optimization_level=2, basis_gates=basis)
+
+<span class="key">if</span> pm.pre_init <span class="key">is None</span>:
+    pm.pre_init = <span class="api">PassManager</span>()
+pm.pre_init.<span class="api">append</span>(<span class="key">OptimizeToffoliPairs</span>(basis_gates=basis))</pre>
+<div class="tips"><h3>When the stage exists</h3><p>Append the pass to preserve the preset’s control-flow checks.</p>
+<h3>When the stage is missing</h3><p>The Clifford+T preset starts with <code>pre_init</code> set to <code>None</code>. Create a <code>PassManager</code> before appending.</p></div></div>
+<div style="margin-top:16px;font-size:13.3px">For a backend, pass <code>backend=backend</code> to the preset generator and <code>target=backend.target</code> to the pass.</div></div>
+<footer><span>Toffoli pair optimization &nbsp; / &nbsp; Qiskit transpiler</span><span class="page">7 / 12</span></footer>
+<template><h3>Notes</h3><ul><li>The second commit changed the example to append to an existing pre_init stage. The third updated the example and integration test to handle a missing stage as well.</li><li>Once the pass manager is ready, run pm.run(circuit). The example uses the gate set from the Clifford+T branch of the integration test.</li></ul><h3>Sources</h3><ul><li><a href="https://github.com/masterFoad/qiskit/commit/a36534cf6bca7d3542dc48677530304bb79f1f38" target="_blank" rel="noopener noreferrer" title="Open commit a36534cf6bca7d3542dc48677530304bb79f1f38">a36534cf6</a> and <a href="https://github.com/masterFoad/qiskit/commit/6245bb73680af31058929ecd6b8a5fe7ce269604" target="_blank" rel="noopener noreferrer" title="Open commit 6245bb73680af31058929ecd6b8a5fe7ce269604">6245bb736</a>, the OptimizeToffoliPairs docstring and releasenotes/notes/add-optimize-toffoli-pairs-5b1f0c7e3a9d4e26.yaml.</li><li>test/python/transpiler/test_optimize_toffoli_pairs.py, test_preset_pass_manager.</li></ul></template>
+</section>
+
+<section class="slide " aria-roledescription="slide" aria-labelledby="heading8" data-slide="8">
+<header><div class="kicker">C4X example &nbsp; / &nbsp; Step 1 of 3</div><h2 id="heading8">A four-controlled X uses two temporary qubits</h2><p class="lead">With both ancillas starting in |0⟩, the circuit flips q₆ only when all four controls are 1</p><div class="progress" aria-label="Step 1 of 3"><span class="current">1</span><span class="">2</span><span class="">3</span></div></header>
+<div class="body example" style="top:126px">
+<figure><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five gates on seven qubits. The first and last act on q0, q1, q4 and the inner pair act on q2, q4, q5. The central CCX uses q3, q5, q6. Both pairs use CCX." viewBox="0 0 800 257" width="800" height="257"><title>Five gates on seven qubits. The first and last act on q0, q1, q4 and the inner pair act on q2, q4, q5. The central CCX uses q3, q5, q6. Both pairs use CCX.</title><path d="M105 42L743 42" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="94" y="42" font-size="13.2" font-weight="400" text-anchor="end" dominant-baseline="central" class="q" fill="#5e708d">q₀</text><path d="M105 71L743 71" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="94" y="71" font-size="13.2" font-weight="400" text-anchor="end" dominant-baseline="central" class="q" fill="#5e708d">q₁</text><path d="M105 100L743 100" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="94" y="100" font-size="13.2" font-weight="400" text-anchor="end" dominant-baseline="central" class="q" fill="#5e708d">q₂</text><path d="M105 129L743 129" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="94" y="129" font-size="13.2" font-weight="400" text-anchor="end" dominant-baseline="central" class="q" fill="#5e708d">q₃</text><path d="M105 158L743 158" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="94" y="158" font-size="13.2" font-weight="400" text-anchor="end" dominant-baseline="central" class="q" fill="#5e708d">q₄</text><path d="M105 187L743 187" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="94" y="187" font-size="13.2" font-weight="400" text-anchor="end" dominant-baseline="central" class="q" fill="#5e708d">q₅</text><path d="M105 216L743 216" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="94" y="216" font-size="13.2" font-weight="400" text-anchor="end" dominant-baseline="central" class="q" fill="#5e708d">q₆</text><text x="10" y="42" font-size="11.6" font-weight="500" text-anchor="start" dominant-baseline="central" class="" fill="#5c6f8c">control</text><text x="10" y="71" font-size="11.6" font-weight="500" text-anchor="start" dominant-baseline="central" class="" fill="#5c6f8c">control</text><text x="10" y="100" font-size="11.6" font-weight="500" text-anchor="start" dominant-baseline="central" class="" fill="#5c6f8c">control</text><text x="10" y="129" font-size="11.6" font-weight="500" text-anchor="start" dominant-baseline="central" class="" fill="#5c6f8c">control</text><text x="10" y="158" font-size="11.6" font-weight="500" text-anchor="start" dominant-baseline="central" class="" fill="#5c6f8c">ancilla</text><text x="10" y="187" font-size="11.6" font-weight="500" text-anchor="start" dominant-baseline="central" class="" fill="#5c6f8c">ancilla</text><text x="10" y="216" font-size="11.6" font-weight="500" text-anchor="start" dominant-baseline="central" class="" fill="#5c6f8c">target</text><text x="761" y="158" font-size="15" font-weight="400" text-anchor="start" dominant-baseline="central" class="q" fill="#008c62">|0⟩</text><text x="761" y="187" font-size="15" font-weight="400" text-anchor="start" dominant-baseline="central" class="q" fill="#008c62">|0⟩</text><rect x="152.5" y="26.5" width="51" height="147.0" rx="9" fill="#e0eaff" stroke="#88acff" /><path d="M178 42L178 158" stroke="#245ff0" stroke-width="1.6" fill="none" /><circle cx="178" cy="42" r="4.3" fill="#245ff0"/><circle cx="178" cy="71" r="4.3" fill="#245ff0"/><circle cx="178" cy="158" r="9" fill="#245ff0"/><path d="M172.4 158.0L183.6 158.0" stroke="white" stroke-width="1.45" fill="none" /><path d="M178.0 152.4L178.0 163.6" stroke="white" stroke-width="1.45" fill="none" /><text x="178" y="13" font-size="12.8" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="#245ff0">A</text><rect x="270.5" y="84.5" width="51" height="118.0" rx="9" fill="#ffead9" stroke="#ffac72" /><path d="M296 100L296 187" stroke="#e45908" stroke-width="1.6" fill="none" /><circle cx="296" cy="100" r="4.3" fill="#e45908"/><circle cx="296" cy="158" r="4.3" fill="#e45908"/><circle cx="296" cy="187" r="9" fill="#e45908"/><path d="M290.4 187.0L301.6 187.0" stroke="white" stroke-width="1.45" fill="none" /><path d="M296.0 181.4L296.0 192.6" stroke="white" stroke-width="1.45" fill="none" /><text x="296" y="13" font-size="12.8" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="#e45908">B</text><path d="M424 129L424 216" stroke="#44546e" stroke-width="1.6" fill="none" /><circle cx="424" cy="129" r="4.3" fill="#44546e"/><circle cx="424" cy="187" r="4.3" fill="#44546e"/><circle cx="424" cy="216" r="9" fill="#44546e"/><path d="M418.4 216.0L429.6 216.0" stroke="white" stroke-width="1.45" fill="none" /><path d="M424.0 210.4L424.0 221.6" stroke="white" stroke-width="1.45" fill="none" /><text x="424" y="13" font-size="12.8" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="#44546e">CCX</text><rect x="526.5" y="84.5" width="51" height="118.0" rx="9" fill="#ffead9" stroke="#ffac72" /><path d="M552 100L552 187" stroke="#e45908" stroke-width="1.6" fill="none" /><circle cx="552" cy="100" r="4.3" fill="#e45908"/><circle cx="552" cy="158" r="4.3" fill="#e45908"/><circle cx="552" cy="187" r="9" fill="#e45908"/><path d="M546.4 187.0L557.6 187.0" stroke="white" stroke-width="1.45" fill="none" /><path d="M552.0 181.4L552.0 192.6" stroke="white" stroke-width="1.45" fill="none" /><text x="552" y="13" font-size="12.8" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="#e45908">B</text><rect x="644.5" y="26.5" width="51" height="147.0" rx="9" fill="#e0eaff" stroke="#88acff" /><path d="M670 42L670 158" stroke="#245ff0" stroke-width="1.6" fill="none" /><circle cx="670" cy="42" r="4.3" fill="#245ff0"/><circle cx="670" cy="71" r="4.3" fill="#245ff0"/><circle cx="670" cy="158" r="9" fill="#245ff0"/><path d="M664.4 158.0L675.6 158.0" stroke="white" stroke-width="1.45" fill="none" /><path d="M670.0 152.4L670.0 163.6" stroke="white" stroke-width="1.45" fill="none" /><text x="670" y="13" font-size="12.8" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="#245ff0">A</text></svg></figure>
+<div class="pairs"><div style="--tag:#245ff0"><b>Outer pair A</b>The first CCX stores q₀ ∧ q₁ in q₄. The last one restores q₄ to |0⟩.</div>
+<div style="--tag:#cc5006"><b>Inner pair B</b>The next CCX stores q₂ ∧ q₄ in q₅. Its partner restores q₅ to |0⟩.</div>
+<div><b>Middle CCX</b>Qubits q₃ and q₅ control the flip on q₆. This gate has no partner.</div></div></div>
+<footer><span>Toffoli pair optimization &nbsp; / &nbsp; Qiskit transpiler</span><span class="page">8 / 12</span></footer>
+<template><h3>Notes</h3><ul><li>The diagram follows the five explicit CCX calls in the integration test. The C4X interpretation assumes two clean ancillas. The rewrite preserves the entire seven-qubit operator, even for other ancilla inputs.</li></ul><h3>Sources</h3><ul><li>test/python/transpiler/test_optimize_toffoli_pairs.py, test_preset_pass_manager, seven-qubit circuit.</li></ul></template>
+</section>
+
+<section class="slide " aria-roledescription="slide" aria-labelledby="heading9" data-slide="9">
+<header><div class="kicker">C4X example &nbsp; / &nbsp; Step 2 of 3</div><h2 id="heading9">Both nested pairs can use relative-phase Toffolis</h2><p class="lead">Each gap uses the temporary value as a control and leaves it intact</p><div class="progress" aria-label="Step 2 of 3"><span class="done">1</span><span class="current">2</span><span class="">3</span></div></header>
+<div class="body" style="top:130px">
+<div class="grid columns nested"><figure><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five gates on seven qubits. The first and last act on q0, q1, q4 and the inner pair act on q2, q4, q5. The central CCX uses q3, q5, q6. Both pairs use RCCX." viewBox="0 0 527 264" width="527" height="264"><title>Five gates on seven qubits. The first and last act on q0, q1, q4 and the inner pair act on q2, q4, q5. The central CCX uses q3, q5, q6. Both pairs use RCCX.</title><path d="M43 39L514 39" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="32" y="39" font-size="13.2" font-weight="400" text-anchor="end" dominant-baseline="central" class="q" fill="#5e708d">q₀</text><path d="M43 70L514 70" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="32" y="70" font-size="13.2" font-weight="400" text-anchor="end" dominant-baseline="central" class="q" fill="#5e708d">q₁</text><path d="M43 101L514 101" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="32" y="101" font-size="13.2" font-weight="400" text-anchor="end" dominant-baseline="central" class="q" fill="#5e708d">q₂</text><path d="M43 132L514 132" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="32" y="132" font-size="13.2" font-weight="400" text-anchor="end" dominant-baseline="central" class="q" fill="#5e708d">q₃</text><path d="M43 163L514 163" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="32" y="163" font-size="13.2" font-weight="400" text-anchor="end" dominant-baseline="central" class="q" fill="#5e708d">q₄</text><path d="M43 194L514 194" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="32" y="194" font-size="13.2" font-weight="400" text-anchor="end" dominant-baseline="central" class="q" fill="#5e708d">q₅</text><path d="M43 225L514 225" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="32" y="225" font-size="13.2" font-weight="400" text-anchor="end" dominant-baseline="central" class="q" fill="#5e708d">q₆</text><path d="M113.0 163L443.0 163" stroke="#245ff0" stroke-width="2.3" fill="none" /><path d="M207.0 194L349.0 194" stroke="#e45908" stroke-width="2.3" fill="none" /><rect x="67.0" y="23.9" width="46" height="154.2" rx="8.8" fill="#e0eaff" stroke="#88acff" /><path d="M90 39L90 163" stroke="#245ff0" stroke-width="1.6" fill="none" /><circle cx="90" cy="39" r="4.2" fill="#245ff0"/><circle cx="90" cy="70" r="4.2" fill="#245ff0"/><rect x="79.2" y="152.2" width="21.6" height="21.6" rx="4.752000000000001" fill="#245ff0" stroke="none" /><text x="90" y="163.35" font-size="12.5" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="white">R</text><text x="90" y="13" font-size="12.8" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="#245ff0">A</text><rect x="161.0" y="85.9" width="46" height="123.2" rx="8.8" fill="#ffead9" stroke="#ffac72" /><path d="M184 101L184 194" stroke="#e45908" stroke-width="1.6" fill="none" /><circle cx="184" cy="101" r="4.2" fill="#e45908"/><circle cx="184" cy="163" r="4.2" fill="#e45908"/><rect x="173.2" y="183.2" width="21.6" height="21.6" rx="4.752000000000001" fill="#e45908" stroke="none" /><text x="184" y="194.35" font-size="12.5" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="white">R</text><text x="184" y="13" font-size="12.8" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="#e45908">B</text><path d="M278 132L278 225" stroke="#44546e" stroke-width="1.6" fill="none" /><circle cx="278" cy="132" r="4.2" fill="#44546e"/><circle cx="278" cy="194" r="4.2" fill="#44546e"/><circle cx="278" cy="225" r="8.8" fill="#44546e"/><path d="M272.5 225.0L283.5 225.0" stroke="white" stroke-width="1.45" fill="none" /><path d="M278.0 219.5L278.0 230.5" stroke="white" stroke-width="1.45" fill="none" /><text x="278" y="13" font-size="12.8" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="#44546e">CCX</text><rect x="349.0" y="85.9" width="46" height="123.2" rx="8.8" fill="#ffead9" stroke="#ffac72" /><path d="M372 101L372 194" stroke="#e45908" stroke-width="1.6" fill="none" /><circle cx="372" cy="101" r="4.2" fill="#e45908"/><circle cx="372" cy="163" r="4.2" fill="#e45908"/><rect x="361.2" y="183.2" width="21.6" height="21.6" rx="4.752000000000001" fill="#e45908" stroke="none" /><text x="372" y="194.35" font-size="12.5" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="white">R</text><text x="372" y="13" font-size="12.8" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="#e45908">B</text><rect x="443.0" y="23.9" width="46" height="154.2" rx="8.8" fill="#e0eaff" stroke="#88acff" /><path d="M466 39L466 163" stroke="#245ff0" stroke-width="1.6" fill="none" /><circle cx="466" cy="39" r="4.2" fill="#245ff0"/><circle cx="466" cy="70" r="4.2" fill="#245ff0"/><rect x="455.2" y="152.2" width="21.6" height="21.6" rx="4.752000000000001" fill="#245ff0" stroke="none" /><text x="466" y="163.35" font-size="12.5" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="white">R</text><text x="466" y="13" font-size="12.8" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="#245ff0">A</text></svg></figure>
+<div class="box"><div class="label">Order of the rewrites</div>
+<div class="explanation"><h3 class="orange">1. Inner pair B</h3>The middle CCX uses q₅ to control a flip on q₆. It leaves q₂, q₄ and q₅ unchanged, so the extra phases cancel.</div>
+<div class="explanation"><h3 class="blue">2. Outer pair A</h3>The two new RCCXs read q₄ as a control. Neither changes q₀, q₁ or q₄, so the outer phases cancel too.</div></div></div>
+<div class="lav note-line" style="margin-top:22px"><span><b class="violet">R marks the target of an RCCX.</b> Removing either pair would change when the middle CCX flips q₆.</span></div>
+</div>
+<footer><span>Toffoli pair optimization &nbsp; / &nbsp; Qiskit transpiler</span><span class="page">9 / 12</span></footer>
+<template><h3>Notes</h3><ul><li>The inner pair closes first. The proof for the outer pair uses the two RCCX gates that the pass has just introduced.</li><li>In the first gap q₅ supplies the middle CCX. In the wider gap q₄ controls how q₅ changes. The middle target q₆ can differ even when the ancilla returns to its original value.</li></ul><h3>Sources</h3><ul><li>qiskit/transpiler/passes/optimization/optimize_toffoli_pairs.py, _find_rewrites, _rewrite_pair and _cone.</li><li>test/python/transpiler/test_optimize_toffoli_pairs.py, test_preset_pass_manager and test_rccx_around_rewritten_pair.</li></ul></template>
+</section>
+
+<section class="slide " aria-roledescription="slide" aria-labelledby="heading10" data-slide="10">
+<header><div class="kicker">C4X example &nbsp; / &nbsp; Step 3 of 3</div><h2 id="heading10">The rewrite saves 12 CX gates on this circuit</h2><div class="progress" aria-label="Step 3 of 3"><span class="done">1</span><span class="done">2</span><span class="current">3</span></div></header>
+<div class="body grid compare">
+<div><figure><div class="label">Input &nbsp; / &nbsp; Five CCX gates</div><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five gates on seven qubits. The first and last act on q0, q1, q4 and the inner pair act on q2, q4, q5. The central CCX uses q3, q5, q6. Both pairs use CCX." viewBox="0 0 563 157" width="563" height="157"><title>Five gates on seven qubits. The first and last act on q0, q1, q4 and the inner pair act on q2, q4, q5. The central CCX uses q3, q5, q6. Both pairs use CCX.</title><path d="M44 29L552 29" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="33" y="29" font-size="11.5" font-weight="400" text-anchor="end" dominant-baseline="central" class="q" fill="#5e708d">q₀</text><path d="M44 48L552 48" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="33" y="48" font-size="11.5" font-weight="400" text-anchor="end" dominant-baseline="central" class="q" fill="#5e708d">q₁</text><path d="M44 67L552 67" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="33" y="67" font-size="11.5" font-weight="400" text-anchor="end" dominant-baseline="central" class="q" fill="#5e708d">q₂</text><path d="M44 86L552 86" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="33" y="86" font-size="11.5" font-weight="400" text-anchor="end" dominant-baseline="central" class="q" fill="#5e708d">q₃</text><path d="M44 105L552 105" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="33" y="105" font-size="11.5" font-weight="400" text-anchor="end" dominant-baseline="central" class="q" fill="#5e708d">q₄</text><path d="M44 124L552 124" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="33" y="124" font-size="11.5" font-weight="400" text-anchor="end" dominant-baseline="central" class="q" fill="#5e708d">q₅</text><path d="M44 143L552 143" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="33" y="143" font-size="11.5" font-weight="400" text-anchor="end" dominant-baseline="central" class="q" fill="#5e708d">q₆</text><rect x="73.5" y="17.6" width="37" height="98.8" rx="6.6" fill="#e0eaff" stroke="#88acff" /><path d="M92 29L92 105" stroke="#245ff0" stroke-width="1.3" fill="none" /><circle cx="92" cy="29" r="3.2" fill="#245ff0"/><circle cx="92" cy="48" r="3.2" fill="#245ff0"/><circle cx="92" cy="105" r="6.6" fill="#245ff0"/><path d="M87.9 105.0L96.1 105.0" stroke="white" stroke-width="1.15" fill="none" /><path d="M92.0 100.9L92.0 109.1" stroke="white" stroke-width="1.15" fill="none" /><text x="92" y="11" font-size="10.1" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="#245ff0">CCX</text><rect x="175.5" y="55.6" width="37" height="79.8" rx="6.6" fill="#ffead9" stroke="#ffac72" /><path d="M194 67L194 124" stroke="#e45908" stroke-width="1.3" fill="none" /><circle cx="194" cy="67" r="3.2" fill="#e45908"/><circle cx="194" cy="105" r="3.2" fill="#e45908"/><circle cx="194" cy="124" r="6.6" fill="#e45908"/><path d="M189.9 124.0L198.1 124.0" stroke="white" stroke-width="1.15" fill="none" /><path d="M194.0 119.9L194.0 128.1" stroke="white" stroke-width="1.15" fill="none" /><text x="194" y="11" font-size="10.1" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="#e45908">CCX</text><path d="M296 86L296 143" stroke="#44546e" stroke-width="1.3" fill="none" /><circle cx="296" cy="86" r="3.2" fill="#44546e"/><circle cx="296" cy="124" r="3.2" fill="#44546e"/><circle cx="296" cy="143" r="6.6" fill="#44546e"/><path d="M291.9 143.0L300.1 143.0" stroke="white" stroke-width="1.15" fill="none" /><path d="M296.0 138.9L296.0 147.1" stroke="white" stroke-width="1.15" fill="none" /><text x="296" y="11" font-size="10.1" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="#44546e">CCX</text><rect x="379.5" y="55.6" width="37" height="79.8" rx="6.6" fill="#ffead9" stroke="#ffac72" /><path d="M398 67L398 124" stroke="#e45908" stroke-width="1.3" fill="none" /><circle cx="398" cy="67" r="3.2" fill="#e45908"/><circle cx="398" cy="105" r="3.2" fill="#e45908"/><circle cx="398" cy="124" r="6.6" fill="#e45908"/><path d="M393.9 124.0L402.1 124.0" stroke="white" stroke-width="1.15" fill="none" /><path d="M398.0 119.9L398.0 128.1" stroke="white" stroke-width="1.15" fill="none" /><text x="398" y="11" font-size="10.1" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="#e45908">CCX</text><rect x="481.5" y="17.6" width="37" height="98.8" rx="6.6" fill="#e0eaff" stroke="#88acff" /><path d="M500 29L500 105" stroke="#245ff0" stroke-width="1.3" fill="none" /><circle cx="500" cy="29" r="3.2" fill="#245ff0"/><circle cx="500" cy="48" r="3.2" fill="#245ff0"/><circle cx="500" cy="105" r="6.6" fill="#245ff0"/><path d="M495.9 105.0L504.1 105.0" stroke="white" stroke-width="1.15" fill="none" /><path d="M500.0 100.9L500.0 109.1" stroke="white" stroke-width="1.15" fill="none" /><text x="500" y="11" font-size="10.1" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="#245ff0">CCX</text></svg></figure>
+<figure><div class="label">Output &nbsp; / &nbsp; Four RCCX gates and one CCX</div><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five gates on seven qubits. The first and last act on q0, q1, q4 and the inner pair act on q2, q4, q5. The central CCX uses q3, q5, q6. Both pairs use RCCX." viewBox="0 0 563 157" width="563" height="157"><title>Five gates on seven qubits. The first and last act on q0, q1, q4 and the inner pair act on q2, q4, q5. The central CCX uses q3, q5, q6. Both pairs use RCCX.</title><path d="M44 29L552 29" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="33" y="29" font-size="11.5" font-weight="400" text-anchor="end" dominant-baseline="central" class="q" fill="#5e708d">q₀</text><path d="M44 48L552 48" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="33" y="48" font-size="11.5" font-weight="400" text-anchor="end" dominant-baseline="central" class="q" fill="#5e708d">q₁</text><path d="M44 67L552 67" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="33" y="67" font-size="11.5" font-weight="400" text-anchor="end" dominant-baseline="central" class="q" fill="#5e708d">q₂</text><path d="M44 86L552 86" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="33" y="86" font-size="11.5" font-weight="400" text-anchor="end" dominant-baseline="central" class="q" fill="#5e708d">q₃</text><path d="M44 105L552 105" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="33" y="105" font-size="11.5" font-weight="400" text-anchor="end" dominant-baseline="central" class="q" fill="#5e708d">q₄</text><path d="M44 124L552 124" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="33" y="124" font-size="11.5" font-weight="400" text-anchor="end" dominant-baseline="central" class="q" fill="#5e708d">q₅</text><path d="M44 143L552 143" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="33" y="143" font-size="11.5" font-weight="400" text-anchor="end" dominant-baseline="central" class="q" fill="#5e708d">q₆</text><rect x="73.5" y="17.6" width="37" height="98.8" rx="6.6" fill="#e0eaff" stroke="#88acff" /><path d="M92 29L92 105" stroke="#245ff0" stroke-width="1.3" fill="none" /><circle cx="92" cy="29" r="3.2" fill="#245ff0"/><circle cx="92" cy="48" r="3.2" fill="#245ff0"/><rect x="83.9" y="96.9" width="16.2" height="16.2" rx="3.564" fill="#245ff0" stroke="none" /><text x="92" y="105.35" font-size="9.4" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="white">R</text><text x="92" y="11" font-size="10.1" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="#245ff0">RCCX</text><rect x="175.5" y="55.6" width="37" height="79.8" rx="6.6" fill="#ffead9" stroke="#ffac72" /><path d="M194 67L194 124" stroke="#e45908" stroke-width="1.3" fill="none" /><circle cx="194" cy="67" r="3.2" fill="#e45908"/><circle cx="194" cy="105" r="3.2" fill="#e45908"/><rect x="185.9" y="115.9" width="16.2" height="16.2" rx="3.564" fill="#e45908" stroke="none" /><text x="194" y="124.35" font-size="9.4" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="white">R</text><text x="194" y="11" font-size="10.1" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="#e45908">RCCX</text><path d="M296 86L296 143" stroke="#44546e" stroke-width="1.3" fill="none" /><circle cx="296" cy="86" r="3.2" fill="#44546e"/><circle cx="296" cy="124" r="3.2" fill="#44546e"/><circle cx="296" cy="143" r="6.6" fill="#44546e"/><path d="M291.9 143.0L300.1 143.0" stroke="white" stroke-width="1.15" fill="none" /><path d="M296.0 138.9L296.0 147.1" stroke="white" stroke-width="1.15" fill="none" /><text x="296" y="11" font-size="10.1" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="#44546e">CCX</text><rect x="379.5" y="55.6" width="37" height="79.8" rx="6.6" fill="#ffead9" stroke="#ffac72" /><path d="M398 67L398 124" stroke="#e45908" stroke-width="1.3" fill="none" /><circle cx="398" cy="67" r="3.2" fill="#e45908"/><circle cx="398" cy="105" r="3.2" fill="#e45908"/><rect x="389.9" y="115.9" width="16.2" height="16.2" rx="3.564" fill="#e45908" stroke="none" /><text x="398" y="124.35" font-size="9.4" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="white">R</text><text x="398" y="11" font-size="10.1" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="#e45908">RCCX</text><rect x="481.5" y="17.6" width="37" height="98.8" rx="6.6" fill="#e0eaff" stroke="#88acff" /><path d="M500 29L500 105" stroke="#245ff0" stroke-width="1.3" fill="none" /><circle cx="500" cy="29" r="3.2" fill="#245ff0"/><circle cx="500" cy="48" r="3.2" fill="#245ff0"/><rect x="491.9" y="96.9" width="16.2" height="16.2" rx="3.564" fill="#245ff0" stroke="none" /><text x="500" y="105.35" font-size="9.4" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="white">R</text><text x="500" y="11" font-size="10.1" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="#245ff0">RCCX</text></svg></figure></div>
+<div class="dark"><div class="label">CX gates after decomposition</div>
+<div class="flex costs"><span>30</span><span class="arrow" aria-hidden="true"></span><span class="mint">18</span></div>
+<div class="calc"><h3>Before the pass</h3><p>5 × 6 = 30 CX gates</p></div>
+<div class="calc"><h3>After the pass</h3><p>4 × 3 + 6 = 18 CX gates</p></div>
+<div class="calc"><h3 class="mint" style="color:var(--mint)">40% fewer CX gates</h3><p>The rewrite preserves the full seven-qubit unitary.</p></div></div>
+</div>
+<footer><span>Toffoli pair optimization &nbsp; / &nbsp; Qiskit transpiler</span><span class="page">10 / 12</span></footer>
+<template><h3>Notes</h3><ul><li>These counts use the standard decompositions. The central gate still needs six CX gates. Each of the four replacement gates saves three.</li><li>The standalone pass gives equal operators on all 128 basis inputs, including their phases. The next slide shows the counts after running the full presets.</li></ul><h3>Sources</h3><ul><li>test/python/transpiler/test_optimize_toffoli_pairs.py, test_preset_pass_manager. The five-gate input and the resulting four RCCXs and one CCX determine the arithmetic.</li><li>crates/circuit/src/standard_gate/mod.rs, standard CCX and RCCX decompositions.</li></ul></template>
+</section>
+
+<section class="slide " aria-roledescription="slide" aria-labelledby="heading11" data-slide="11">
+<header><div class="kicker">Validation</div><h2 id="heading11">Both level-2 presets reduce the CX count from 30 to 18</h2><p class="lead">The seven-qubit test covers a preset with an existing <code>pre_init</code> stage and one without it</p></header>
+<div class="body grid columns tests"><div class="dark"><div class="label">Random circuit test</div>
+<div class="big">400</div><h3>operator comparisons</h3>
+<p>The test runs 200 random five-qubit circuits twice, once without a basis and once with <code>ccx</code> and <code>cx</code>.</p>
+<hr><p>It compares the input and output operators directly, so a change in global phase would fail the test.</p></div>
+<div class="box"><div class="label">Seven-qubit C4X after transpilation</div>
+<table><thead><tr><th>Basis</th><th>Initial <code>pre_init</code></th><th style="text-align:right">CX count</th><th style="text-align:right">Depth</th></tr></thead>
+<tbody><tr><td><code>cx, rz, sx, x</code></td><td>Present</td><td style="text-align:right">30 to <b class="green">18</b></td><td style="text-align:right">59 to <b class="green">47</b></td></tr>
+<tr><td><code>cx, h, t, tdg</code></td><td><code>None</code></td><td style="text-align:right">30 to <b class="green">18</b></td><td style="text-align:right">53 to <b class="green">42</b></td></tr></tbody></table>
+<p>Each row compares the default preset with the same preset plus <code>OptimizeToffoliPairs</code>. Both outputs are equivalent to the input circuit.</p>
+<div class="lav note-line"><span>The integration test checks that the CX count falls. The exact counts and depths shown here come from a local run.</span></div></div></div>
+<footer><span>Toffoli pair optimization &nbsp; / &nbsp; Qiskit transpiler</span><span class="page">11 / 12</span></footer>
+<template><h3>Notes</h3><ul><li>Depth counts all circuit layers. The two-qubit depth in the benchmark on the next slide counts only two-qubit layers.</li><li>The random-circuit test compares operators including global phase. The preset integration test uses Operator.equiv, which permits a global phase difference after transpilation.</li></ul><h3>Sources</h3><ul><li>test/python/transpiler/test_optimize_toffoli_pairs.py, test_random_circuits and test_preset_pass_manager at <a href="https://github.com/masterFoad/qiskit/commit/6245bb73680af31058929ecd6b8a5fe7ce269604" target="_blank" rel="noopener noreferrer" title="Open commit 6245bb73680af31058929ecd6b8a5fe7ce269604">6245bb736</a>.</li><li>Local Qiskit 2.7.0.dev0 run with the pass source checked against commit 6245bb736, optimization level 2, no coupling map, and the two bases shown. Counts use count_ops()["cx"] and depths use depth().</li></ul></template>
+</section>
+
+<section class="slide " aria-roledescription="slide" aria-labelledby="heading12" data-slide="12">
+<header><div class="kicker">Benchmark results</div><h2 id="heading12">Register arithmetic saw the largest reduction</h2><p class="lead">Two-qubit gate count fell 17.2% for register arithmetic and 3.7% across all inputs</p></header>
+<div class="body benchmark">
+<table class="metrics"><thead><tr><th>Circuit family</th><th>Two-qubit gate count</th><th>Two-qubit depth</th><th>Transpile CPU time</th></tr></thead><tbody><tr><th scope="row">All inputs</th><td><div class="measure">−3.7%<span class="plot" aria-hidden="true"><span class="" style="width:18.5%"></span></span></div></td><td><div class="measure">−3.8%<span class="plot" aria-hidden="true"><span class="" style="width:19.0%"></span></span></div></td><td><div class="measure">−2.5%<span class="plot" aria-hidden="true"><span class="" style="width:12.5%"></span></span></div></td></tr><tr><th scope="row">Fourier, phase estimation, factoring</th><td><div class="measure">−1.1%<span class="plot" aria-hidden="true"><span class="" style="width:5.5%"></span></span></div></td><td><div class="measure">−1.4%<span class="plot" aria-hidden="true"><span class="" style="width:7.0%"></span></span></div></td><td><div class="measure">+0.3%<span class="plot" aria-hidden="true"><span class="up" style="width:1.5%"></span></span></div></td></tr><tr class="accent"><th scope="row">Register arithmetic</th><td><div class="measure">−17.2%<span class="plot" aria-hidden="true"><span class="" style="width:86.0%"></span></span></div></td><td><div class="measure">−16.7%<span class="plot" aria-hidden="true"><span class="" style="width:83.5%"></span></span></div></td><td><div class="measure">−13.7%<span class="plot" aria-hidden="true"><span class="" style="width:68.5%"></span></span></div></td></tr><tr><th scope="row">Boolean, oracle, parity-check</th><td><div class="measure">−4.2%<span class="plot" aria-hidden="true"><span class="" style="width:21.0%"></span></span></div></td><td><div class="measure">−3.6%<span class="plot" aria-hidden="true"><span class="" style="width:18.0%"></span></span></div></td><td><div class="measure">−2.2%<span class="plot" aria-hidden="true"><span class="" style="width:11.0%"></span></span></div></td></tr><tr><th scope="row">Variational, quantum learning</th><td><div class="measure">0.0%<span class="plot" aria-hidden="true"><span class="" style="width:0%"></span></span></div></td><td><div class="measure">0.0%<span class="plot" aria-hidden="true"><span class="" style="width:0%"></span></span></div></td><td><div class="measure">0.0%<span class="plot" aria-hidden="true"><span class="" style="width:0%"></span></span></div></td></tr><tr><th scope="row">Combinatorial optimization</th><td><div class="measure">−2.6%<span class="plot" aria-hidden="true"><span class="" style="width:13.0%"></span></span></div></td><td><div class="measure">−2.5%<span class="plot" aria-hidden="true"><span class="" style="width:12.5%"></span></span></div></td><td><div class="measure">−1.6%<span class="plot" aria-hidden="true"><span class="" style="width:8.0%"></span></span></div></td></tr><tr><th scope="row">Spin lattices, quantum walks</th><td><div class="measure">−3.2%<span class="plot" aria-hidden="true"><span class="" style="width:16.0%"></span></span></div></td><td><div class="measure">−4.8%<span class="plot" aria-hidden="true"><span class="" style="width:24.0%"></span></span></div></td><td><div class="measure">−2.3%<span class="plot" aria-hidden="true"><span class="" style="width:11.5%"></span></span></div></td></tr><tr><th scope="row">Chemistry</th><td><div class="measure">0.0%<span class="plot" aria-hidden="true"><span class="" style="width:0%"></span></span></div></td><td><div class="measure">0.0%<span class="plot" aria-hidden="true"><span class="" style="width:0%"></span></span></div></td><td><div class="measure">+0.3%<span class="plot" aria-hidden="true"><span class="up" style="width:1.5%"></span></span></div></td></tr><tr><th scope="row">Random and Clifford</th><td><div class="measure">0.0%<span class="plot" aria-hidden="true"><span class="" style="width:0%"></span></span></div></td><td><div class="measure">0.0%<span class="plot" aria-hidden="true"><span class="" style="width:0%"></span></span></div></td><td><div class="measure">0.0%<span class="plot" aria-hidden="true"><span class="" style="width:0%"></span></span></div></td></tr></tbody></table>
+<div class="sourcenote">The benchmark compares <code>6245bb736</code> with baseline <code>53949a420</code>. Negative values mean fewer gates, lower depth or less CPU time.</div>
+<div class="sourcenote" style="margin-top:4px">The timing benchmark used 5,292 ABBA blocks on 85 hosts. Its 95% intervals for both +0.3% estimates include zero.</div></div>
+<footer><span>Toffoli pair optimization &nbsp; / &nbsp; Qiskit transpiler</span><span class="page">12 / 12</span></footer>
+<template><h3>Notes</h3><ul><li>The strongest reductions in this benchmark were on register arithmetic circuits. The whole-run results cover optimization levels 2 and 3. They do not imply the same gain for every circuit.</li><li>All bars use the same percentage scale. The right-hand endpoint of a negative bar marks zero. Each timing block runs the two versions in ABBA order. Values round to one decimal place.</li></ul><h3>Sources</h3><ul><li>results/slice_change_results.png, all inputs and circuit family rows for two-qubit gate count and two-qubit depth.</li><li>results/slice_change_timing_results.png, process CPU time, 95% bootstrap intervals, 5,292 ABBA blocks on 85 hosts. The two images report the workspace benchmark, separate from the local seven-qubit example.</li></ul></template>
+</section>
+<div id="tools" role="dialog" aria-modal="true" aria-labelledby="notestitle"><article>
+<button id="close" aria-label="Close notes">×</button>
+<div class="label violet">Presenter notes</div>
+<h2 id="notestitle"></h2><div id="notes"></div>
+<div class="help">Use the arrow keys, Space or the slide edges to navigate. Home and End jump to the first and last slides. Press F for full screen, N for notes or Esc to close this panel.</div>
+</article></div>
+</main>
+<div id="status" class="sr" role="status" aria-live="polite"></div>
+<script>(() => {
+  "use strict";
+  const root = document.documentElement;
+  const slides = [...document.querySelectorAll(".slide")];
+  const tools = document.getElementById("tools");
+  const close = document.getElementById("close");
+  const notes = document.getElementById("notes");
+  const status = document.getElementById("status");
+  let current = 0, start = null, oldFocus;
+  function fit() {
+    root.style.setProperty("--fit", Math.min(window.innerWidth / 960, window.innerHeight / 540));
+  }
+  function readLocation() {
+    const match = /^#(?:slide-)?([0-9]+)$/.exec(location.hash);
+    return match ? Number(match[1]) - 1 : 0;
+  }
+  function display(index, setHash = true) {
+    current = Math.min(slides.length - 1, Math.max(0, index));
+    slides.forEach((slide, i) => slide.classList.toggle("active", i === current));
+    const slide = slides[current];
+    const title = slide.querySelector("h1,h2").textContent;
+    status.textContent = "Slide " + (current + 1) + " of " + slides.length + ". " + title;
+    if (setHash) {
+      try { history.replaceState(null, "", "#" + (current + 1)); }
+      catch (_) { location.hash = current + 1; }
+    }
+    notes.replaceChildren(slide.querySelector("template").content.cloneNode(true));
+    document.getElementById("notestitle").textContent = title;
+  }
+  function toggleNotes(open) {
+    tools.classList.toggle("open", open);
+    slides.forEach(slide => slide.inert = open);
+    if (open) {
+      oldFocus = document.activeElement;
+      close.focus({preventScroll:true});
+    } else if (oldFocus) oldFocus.focus({preventScroll:true});
+  }
+  function goFullScreen() {
+    const enter = root.requestFullscreen || root.webkitRequestFullscreen;
+    const exit = document.exitFullscreen || document.webkitExitFullscreen;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      if (exit) Promise.resolve(exit.call(document)).catch(()=>{});
+    } else if (enter) Promise.resolve(enter.call(root)).catch(()=>{});
+  }
+  window.addEventListener("resize", fit);
+  window.addEventListener("hashchange", () => display(readLocation(), false));
+  window.addEventListener("keydown", e => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const key = e.key.toLowerCase();
+    if (key === "escape" && tools.classList.contains("open")) {
+      e.preventDefault(); toggleNotes(false); return;
+    }
+    if (key === "n" || key === "?") {
+      e.preventDefault(); toggleNotes(!tools.classList.contains("open")); return;
+    }
+    if (key === "f") { e.preventDefault(); goFullScreen(); return; }
+    if ((key === " " || key === "enter") && e.target.closest("a,button")) return;
+    let next = current;
+    switch (key) {
+      case "arrowright": case "arrowdown": case "pagedown": case "enter": next++; break;
+      case " ": next += e.shiftKey ? -1 : 1; break;
+      case "arrowleft": case "arrowup": case "pageup": case "backspace": next--; break;
+      case "home": next = 0; break;
+      case "end": next = slides.length - 1; break;
+      default: return;
+    }
+    e.preventDefault(); display(next);
+  });
+  document.addEventListener("pointerdown", e => {
+    start = (e.button === 0 && e.isPrimary && !e.target.closest("a,button,pre,#tools")) ?
+      {x:e.clientX, y:e.clientY, touch:e.pointerType === "touch"} : null;
+  });
+  document.addEventListener("pointercancel", () => start = null);
+  document.addEventListener("pointerup", e => {
+    if (!start || !e.isPrimary || tools.classList.contains("open")) return;
+    const dx = e.clientX - start.x, dy = e.clientY - start.y, touch = start.touch;
+    start = null;
+    if (touch && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+      display(current + (dx < 0 ? 1 : -1)); return;
+    }
+    if (Math.hypot(dx,dy) > 7 || !window.getSelection().isCollapsed || e.target.closest("a,button,pre")) return;
+    const rect = slides[current].getBoundingClientRect();
+    const x = (e.clientX - rect.left)/rect.width;
+    if (x < .22) display(current - 1);
+    else if (x > .78) display(current + 1);
+  });
+  close.addEventListener("click", () => toggleNotes(false));
+  tools.addEventListener("click", e => { if (e.target === tools) toggleNotes(false); });
+  fit(); display(readLocation(),false); root.classList.add("ready");
+})();
+</script>
+</body></html>
