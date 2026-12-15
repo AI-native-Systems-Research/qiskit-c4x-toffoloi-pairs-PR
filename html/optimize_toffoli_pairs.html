@@ -77,18 +77,18 @@ caption{text-align:left}
 .hero svg{margin-top:5px}
 .cover .byline{position:absolute;left:56px;bottom:31px;color:#8da3c9;font-size:10.5px}
 .cover .byline code{color:#b2c7e9}
-.rules{top:127px}
-.rule{display:grid;grid-template-columns:218px 220px 44px 220px 1fr;gap:6px;align-items:center;min-height:101px}
+.rule{display:grid;grid-template-columns:223px 185px 36px 185px 140px 1fr;align-items:center;min-height:77px}
 .rule+.rule{border-top:1px solid var(--rule)}
-.rule .arrow{width:27px;justify-self:center}
-.rule .flex{gap:12px}
-.rule h3{font-size:15px;margin-bottom:3px}
+.rule .arrow{width:24px;justify-self:center}
+.rule .flex{gap:10px}
+.rule h3,.rule strong{font-size:14.6px;letter-spacing:-.2px}
+.rule h3{margin-bottom:3px}
 .rule p{font-size:12.6px;color:var(--dim)}
 .rule.headrow{min-height:17px}
 .rule.headrow+.rule{border:0}
-.rule .result{font-size:21px;font-weight:600;color:var(--green);text-align:right}
-.rule .result small{font-size:13.5px}
-.rules .note-line{margin-top:3px;font-size:12.8px}
+.rule .result{font-size:18px;font-weight:600;color:var(--green);text-align:right}
+.rule .result small{font-size:13px}
+.rules .note-line{margin-top:3px;min-height:40px;font-size:13.2px}
 .columns{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .columns>.box,.columns>.lav,.columns>.dark{padding:17px 19px}
 .xproof{grid-template-columns:382px 1fr}
@@ -273,15 +273,113 @@ pre .literal{color:#008066}
 </section>
 
 <section class="slide " aria-roledescription="slide" aria-labelledby="heading2" data-slide="2">
-<header><div class="kicker">Commit 1 of 3 &nbsp; / &nbsp; The new pass<a href="https://github.com/masterFoad/qiskit/commit/28c208fd1941b37f1b39414d4af60d87b567610f" target="_blank" rel="noopener noreferrer" title="Open commit 28c208fd1941b37f1b39414d4af60d87b567610f">28c208fd1</a></div><h2 id="heading2">Three ways to simplify a Toffoli pair</h2><p class="lead">The gates between the two CCXs form the gap. The pass keeps them in place</p></header>
-<div class="body rules"><div class="rule headrow label"><span>Rewrite</span><span class="center">Input</span><span></span><span class="center">Output</span><span style="text-align:right">Pair cost</span></div>
-<div class="rule"><div class="flex"><span class="num">1</span><div><h3>Remove both CCXs</h3><p>A CX flips the same target.</p></div></div>
-<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CX from x to t between two CCX(a,b,t) gates" viewBox="0 0 220 94" width="220" height="94"><title>CX from x to t between two CCX(a,b,t) gates</title><path d="M24 12L214 12" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="13" y="12" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">a</text><path d="M24 35L214 35" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="13" y="35" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">b</text><path d="M24 58L214 58" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="13" y="58" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">t</text><path d="M24 81L214 81" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="13" y="81" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">x</text><rect x="41.0" y="0.0" width="26" height="70.0" rx="7.0" fill="#e0eaff" stroke="#88acff" /><path d="M54 12L54 58" stroke="#245ff0" stroke-width="1.3" fill="none" /><circle cx="54" cy="12" r="3.3" fill="#245ff0"/><circle cx="54" cy="35" r="3.3" fill="#245ff0"/><circle cx="54" cy="58" r="6.95" fill="#245ff0"/><path d="M49.7 58.0L58.3 58.0" stroke="white" stroke-width="1.15" fill="none" /><path d="M54.0 53.7L54.0 62.3" stroke="white" stroke-width="1.15" fill="none" /><rect x="171.0" y="0.0" width="26" height="70.0" rx="7.0" fill="#ffead9" stroke="#ffac72" /><path d="M184 12L184 58" stroke="#e45908" stroke-width="1.3" fill="none" /><circle cx="184" cy="12" r="3.3" fill="#e45908"/><circle cx="184" cy="35" r="3.3" fill="#e45908"/><circle cx="184" cy="58" r="6.95" fill="#e45908"/><path d="M179.7 58.0L188.3 58.0" stroke="white" stroke-width="1.15" fill="none" /><path d="M184.0 53.7L184.0 62.3" stroke="white" stroke-width="1.15" fill="none" /><path d="M119 58L119 81" stroke="#44546e" stroke-width="1.3" fill="none" /><circle cx="119" cy="81" r="3.3" fill="#44546e"/><circle cx="119" cy="58" r="6.95" fill="#44546e"/><path d="M114.7 58.0L123.3 58.0" stroke="white" stroke-width="1.15" fill="none" /><path d="M119.0 53.7L119.0 62.3" stroke="white" stroke-width="1.15" fill="none" /></svg><span class="arrow" aria-hidden="true"></span><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CX from x to t alone" viewBox="0 0 220 94" width="220" height="94"><title>CX from x to t alone</title><path d="M24 12L214 12" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="13" y="12" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">a</text><path d="M24 35L214 35" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="13" y="35" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">b</text><path d="M24 58L214 58" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="13" y="58" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">t</text><path d="M24 81L214 81" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="13" y="81" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">x</text><path d="M119 58L119 81" stroke="#44546e" stroke-width="1.3" fill="none" /><circle cx="119" cy="81" r="3.3" fill="#44546e"/><circle cx="119" cy="58" r="6.95" fill="#44546e"/><path d="M114.7 58.0L123.3 58.0" stroke="white" stroke-width="1.15" fill="none" /><path d="M119.0 53.7L119.0 62.3" stroke="white" stroke-width="1.15" fill="none" /></svg><div class="result">0 <small>CX</small></div></div><div class="rule"><div class="flex"><span class="num">2</span><div><h3>Use one CX</h3><p>An X flips one control.</p></div></div>
-<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="X on a between two CCX(a,b,t) gates" viewBox="0 0 220 94" width="220" height="94"><title>X on a between two CCX(a,b,t) gates</title><path d="M24 22L214 22" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="13" y="22" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">a</text><path d="M24 47L214 47" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="13" y="47" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">b</text><path d="M24 72L214 72" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="13" y="72" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">t</text><rect x="41.0" y="10.0" width="26" height="74.0" rx="7.0" fill="#e0eaff" stroke="#88acff" /><path d="M54 22L54 72" stroke="#245ff0" stroke-width="1.3" fill="none" /><circle cx="54" cy="22" r="3.3" fill="#245ff0"/><circle cx="54" cy="47" r="3.3" fill="#245ff0"/><circle cx="54" cy="72" r="6.95" fill="#245ff0"/><path d="M49.7 72.0L58.3 72.0" stroke="white" stroke-width="1.15" fill="none" /><path d="M54.0 67.7L54.0 76.3" stroke="white" stroke-width="1.15" fill="none" /><rect x="171.0" y="10.0" width="26" height="74.0" rx="7.0" fill="#ffead9" stroke="#ffac72" /><path d="M184 22L184 72" stroke="#e45908" stroke-width="1.3" fill="none" /><circle cx="184" cy="22" r="3.3" fill="#e45908"/><circle cx="184" cy="47" r="3.3" fill="#e45908"/><circle cx="184" cy="72" r="6.95" fill="#e45908"/><path d="M179.7 72.0L188.3 72.0" stroke="white" stroke-width="1.15" fill="none" /><path d="M184.0 67.7L184.0 76.3" stroke="white" stroke-width="1.15" fill="none" /><rect x="110.5" y="13.5" width="17.0" height="17.0" rx="3.74" fill="#44546e" stroke="none" /><text x="119" y="22.35" font-size="9.9" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="white">X</text></svg><span class="arrow" aria-hidden="true"></span><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="X on a, then CX from b to t" viewBox="0 0 220 94" width="220" height="94"><title>X on a, then CX from b to t</title><path d="M24 22L214 22" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="13" y="22" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">a</text><path d="M24 47L214 47" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="13" y="47" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">b</text><path d="M24 72L214 72" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="13" y="72" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">t</text><rect x="171.0" y="35.0" width="26" height="49.0" rx="7.0" fill="#dbf8eb" stroke="#70cfad" /><path d="M184 47L184 72" stroke="#008e63" stroke-width="1.3" fill="none" /><circle cx="184" cy="47" r="3.3" fill="#008e63"/><circle cx="184" cy="72" r="6.95" fill="#008e63"/><path d="M179.7 72.0L188.3 72.0" stroke="white" stroke-width="1.15" fill="none" /><path d="M184.0 67.7L184.0 76.3" stroke="white" stroke-width="1.15" fill="none" /><rect x="110.5" y="13.5" width="17.0" height="17.0" rx="3.74" fill="#44546e" stroke="none" /><text x="119" y="22.35" font-size="9.9" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="white">X</text></svg><div class="result">1 <small>CX</small></div></div><div class="rule"><div class="flex"><span class="num">3</span><div><h3>Use two RCCXs</h3><p>An RZ rotates the target.</p></div></div>
-<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RZ on t between two CCX(a,b,t) gates" viewBox="0 0 220 94" width="220" height="94"><title>RZ on t between two CCX(a,b,t) gates</title><path d="M24 22L214 22" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="13" y="22" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">a</text><path d="M24 47L214 47" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="13" y="47" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">b</text><path d="M24 72L214 72" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="13" y="72" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">t</text><rect x="41.0" y="10.0" width="26" height="74.0" rx="7.0" fill="#e0eaff" stroke="#88acff" /><path d="M54 22L54 72" stroke="#245ff0" stroke-width="1.3" fill="none" /><circle cx="54" cy="22" r="3.3" fill="#245ff0"/><circle cx="54" cy="47" r="3.3" fill="#245ff0"/><circle cx="54" cy="72" r="6.95" fill="#245ff0"/><path d="M49.7 72.0L58.3 72.0" stroke="white" stroke-width="1.15" fill="none" /><path d="M54.0 67.7L54.0 76.3" stroke="white" stroke-width="1.15" fill="none" /><rect x="171.0" y="10.0" width="26" height="74.0" rx="7.0" fill="#ffead9" stroke="#ffac72" /><path d="M184 22L184 72" stroke="#e45908" stroke-width="1.3" fill="none" /><circle cx="184" cy="22" r="3.3" fill="#e45908"/><circle cx="184" cy="47" r="3.3" fill="#e45908"/><circle cx="184" cy="72" r="6.95" fill="#e45908"/><path d="M179.7 72.0L188.3 72.0" stroke="white" stroke-width="1.15" fill="none" /><path d="M184.0 67.7L184.0 76.3" stroke="white" stroke-width="1.15" fill="none" /><rect x="100.45" y="63.5" width="37.1" height="17.0" rx="3.74" fill="#44546e" stroke="none" /><text x="119" y="72.35" font-size="8.3" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="white">Rz(θ)</text></svg><span class="arrow" aria-hidden="true"></span><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RZ on t between two RCCX(a,b,t) gates" viewBox="0 0 220 94" width="220" height="94"><title>RZ on t between two RCCX(a,b,t) gates</title><path d="M24 22L214 22" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="13" y="22" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">a</text><path d="M24 47L214 47" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="13" y="47" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">b</text><path d="M24 72L214 72" stroke="#abbdd4" stroke-width="1" fill="none" /><text x="13" y="72" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" class="var" fill="#5e708d">t</text><rect x="41.0" y="10.0" width="26" height="74.0" rx="7.0" fill="#efe8ff" stroke="#b59bff" /><path d="M54 22L54 72" stroke="#793bf2" stroke-width="1.3" fill="none" /><circle cx="54" cy="22" r="3.3" fill="#793bf2"/><circle cx="54" cy="47" r="3.3" fill="#793bf2"/><rect x="45.5" y="63.5" width="17.0" height="17.0" rx="3.74" fill="#793bf2" stroke="none" /><text x="54" y="72.35" font-size="9.9" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="white">R</text><rect x="171.0" y="10.0" width="26" height="74.0" rx="7.0" fill="#efe8ff" stroke="#b59bff" /><path d="M184 22L184 72" stroke="#793bf2" stroke-width="1.3" fill="none" /><circle cx="184" cy="22" r="3.3" fill="#793bf2"/><circle cx="184" cy="47" r="3.3" fill="#793bf2"/><rect x="175.5" y="63.5" width="17.0" height="17.0" rx="3.74" fill="#793bf2" stroke="none" /><text x="184" y="72.35" font-size="9.9" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="white">R</text><rect x="100.45" y="63.5" width="37.1" height="17.0" rx="3.74" fill="#44546e" stroke="none" /><text x="119" y="72.35" font-size="8.3" font-weight="700" text-anchor="middle" dominant-baseline="central" class="" fill="white">Rz(θ)</text></svg><div class="result">6 <small>CX</small></div></div>
-<div class="lav note-line"><span>Each CCX costs <b>6 CX</b> gates. Each relative-phase Toffoli (RCCX) costs <b>3 CX</b> gates. The counts exclude the gap.</span></div></div>
+<header><div class="kicker">Commit 1 of 3 &nbsp; / &nbsp; The new pass<a href="https://github.com/masterFoad/qiskit/commit/28c208fd1941b37f1b39414d4af60d87b567610f" target="_blank" rel="noopener noreferrer" title="Open commit 28c208fd1941b37f1b39414d4af60d87b567610f">28c208fd1</a></div><h2 id="heading2">Four ways to simplify a Toffoli pair</h2><p class="lead">These four examples show three rewrites. A CCX costs 6 CX gates and a relative-phase Toffoli (RCCX) costs 3.</p></header>
+<div class="body rules">
+<div class="rule headrow label"><span>Gap between CCXs</span><span class="center">Input</span><span></span><span class="center">Output</span><span class="center">Rewrite</span><span style="text-align:right">Pair cost</span></div>
+<div class="rule">
+<div class="flex"><span class="num">1</span><div><h3>Flip the target <em>t</em></h3><p>CX flips <em>t</em> when <em>x</em> is 1.</p></div></div>
+<svg role="img" aria-label="CX from x to t between two CCX(a,b,t) gates" viewBox="0 0 185 76">
+<defs>
+  <g id="gap-wires" class="var" fill="#5e708d" font-size="12.5" text-anchor="end" dominant-baseline="central">
+    <path d="M21 11H181 M21 29H181 M21 47H181" stroke="#abbdd4"/>
+    <text x="12" y="11">a</text><text x="12" y="29">b</text><text x="12" y="47">t</text>
+  </g>
+  <g id="gap-four-wires">
+    <use href="#gap-wires"/>
+    <path d="M21 65H181" stroke="#abbdd4"/>
+    <text x="12" y="65" class="var" fill="#5e708d" font-size="12.5" text-anchor="end" dominant-baseline="central">x</text>
+  </g>
+  <g id="gap-flip">
+    <circle r="6.6" fill="currentColor"/><path d="M-4.3 0H4.3 M0 -4.3V4.3" stroke="white" stroke-width="1.2"/>
+  </g>
+  <g id="gap-controls">
+    <rect x="-12" y="3" width="24" height="54" rx="6"/>
+    <path d="M0 11V47" stroke="currentColor" stroke-width="1.4"/>
+    <g stroke="none" fill="currentColor"><circle cy="11" r="3.2"/><circle cy="29" r="3.2"/></g>
+  </g>
+  <g id="gap-ccx">
+    <use href="#gap-controls"/><use href="#gap-flip" y="47" stroke="none"/>
+  </g>
+  <g id="gap-ccx-pair">
+    <use href="#gap-ccx" x="47" color="#245ff0" fill="#e0eaff" stroke="#88acff"/>
+    <use href="#gap-ccx" x="155" color="#e45908" fill="#ffead9" stroke="#ffac72"/>
+  </g>
+  <g id="gap-rccx" color="#793bf2">
+    <use href="#gap-controls" fill="#efe8ff" stroke="#b59bff"/>
+    <rect x="-7.5" y="39.5" width="15" height="15" rx="3" fill="currentColor"/>
+    <text y="47.3" text-anchor="middle" dominant-baseline="central" fill="white" font-size="10" font-weight="700">R</text>
+  </g>
+  <g id="gap-rccx-pair"><use href="#gap-rccx" x="47"/><use href="#gap-rccx" x="155"/></g>
+  <g id="gap-cx">
+    <path d="M0 0V18" stroke="currentColor" stroke-width="1.4"/>
+    <circle r="3.2" fill="currentColor"/><use href="#gap-flip" y="18"/>
+  </g>
+  <g id="gap-box">
+    <rect x="-8" y="-8" width="16" height="16" rx="3" fill="#44546e"/>
+  </g>
+  <g id="gap-x">
+    <use href="#gap-box"/><text y=".25" text-anchor="middle" dominant-baseline="central" fill="white" font-size="10.5" font-weight="700">X</text>
+  </g>
+  <g id="gap-phase">
+    <use href="#gap-box"/><text y=".25" text-anchor="middle" dominant-baseline="central" fill="white" font-size="10.5" font-weight="700">G</text>
+  </g>
+</defs>
+<use href="#gap-four-wires"/><use href="#gap-ccx-pair"/><use href="#gap-cx" color="#44546e" transform="translate(101 65) scale(1 -1)"/>
+</svg>
+<span class="arrow" aria-hidden="true"></span>
+<svg role="img" aria-label="Only the CX from x to t remains" viewBox="0 0 185 76">
+<use href="#gap-four-wires"/><use href="#gap-cx" color="#44546e" transform="translate(101 65) scale(1 -1)"/>
+</svg>
+<strong class="center">Remove both CCXs</strong><div class="result">0 <small>CX</small></div>
+</div>
+<div class="rule">
+<div class="flex"><span class="num">2</span><div><h3>Flip one control</h3><p>X flips <em>a</em> from 0 to 1 or 1 to 0.</p></div></div>
+<svg role="img" aria-label="X on a between two CCX(a,b,t) gates" viewBox="0 0 185 76">
+<g transform="translate(0 9)"><use href="#gap-wires"/><use href="#gap-ccx-pair"/><use href="#gap-x" x="101" y="11"/></g>
+</svg>
+<span class="arrow" aria-hidden="true"></span>
+<svg role="img" aria-label="X on a followed by CX from b to t" viewBox="0 0 185 76">
+<g transform="translate(0 9)">
+  <use href="#gap-wires"/><use href="#gap-x" x="101" y="11"/>
+  <rect x="143" y="19" width="24" height="38" rx="6" fill="#ddf7eb" stroke="#65d8ad"/>
+  <use href="#gap-cx" x="155" y="29" style="color:var(--green)"/>
+</g>
+</svg>
+<strong class="center">Use one CX</strong><div class="result">1 <small>CX</small></div>
+</div>
+<div class="rule">
+<div class="flex"><span class="num">3</span><div><h3>Use <em>t</em> as a control</h3><p>CX flips <em>x</em> when <em>t</em> is 1.</p></div></div>
+<svg role="img" aria-label="CX from t to x between two CCX(a,b,t) gates" viewBox="0 0 185 76">
+<use href="#gap-four-wires"/><use href="#gap-ccx-pair"/><use href="#gap-cx" color="#44546e" x="101" y="47"/>
+</svg>
+<span class="arrow" aria-hidden="true"></span>
+<svg role="img" aria-label="The same CX from t to x between two RCCX(a,b,t) gates" viewBox="0 0 185 76">
+<use href="#gap-four-wires"/><use href="#gap-rccx-pair"/><use href="#gap-cx" color="#44546e" x="101" y="47"/>
+</svg>
+<strong class="center">Use two RCCXs</strong><div class="result">6 <small>CX</small></div>
+</div>
+<div class="rule">
+<div class="flex"><span class="num">4</span><div><h3>Change the phase with G</h3><p>Z, S, T, P(θ) and Rz(θ) are five of 17 supported diagonal gates.</p></div></div>
+<svg role="img" aria-label="A phase gate G on t between two CCX(a,b,t) gates" viewBox="0 0 185 76">
+<g transform="translate(0 9)"><use href="#gap-wires"/><use href="#gap-ccx-pair"/><use href="#gap-phase" x="101" y="47"/></g>
+</svg>
+<span class="arrow" aria-hidden="true"></span>
+<svg role="img" aria-label="The same gate G on t between two RCCX(a,b,t) gates" viewBox="0 0 185 76">
+<g transform="translate(0 9)"><use href="#gap-wires"/><use href="#gap-rccx-pair"/><use href="#gap-phase" x="101" y="47"/></g>
+</svg>
+<strong class="center">Use two RCCXs</strong><div class="result">6 <small>CX</small></div>
+</div>
+<div class="lav note-line"><span><b>Examples 3 and 4 use the same rewrite.</b> Both gaps preserve the bit values of <em>a</em>, <em>b</em> and <em>t</em>, so the extra RCCX phases cancel.</span></div>
+</div>
 <footer><span>Toffoli pair optimization &nbsp; / &nbsp; Qiskit transpiler</span><span class="page">2 / 14</span></footer>
-<template><h3>Notes</h3><ul><li>Read time from left to right. A filled dot marks a control. The circled plus marks a target flip. R marks the target of a relative-phase Toffoli.</li><li>In the top row the remaining CX belongs to the gap. Its cost stays outside the pair cost in the last column.</li></ul><h3>Sources</h3><ul><li><a href="https://github.com/masterFoad/qiskit/commit/28c208fd1941b37f1b39414d4af60d87b567610f" target="_blank" rel="noopener noreferrer" title="Open commit 28c208fd1941b37f1b39414d4af60d87b567610f">28c208fd1</a> introduces the public TransformationPass and the three rewrites in qiskit/transpiler/passes/optimization/optimize_toffoli_pairs.py.</li><li>test/python/transpiler/test_optimize_toffoli_pairs.py, test_remove_pair_around_gate_on_target, test_flipped_control_leaves_cx and test_rccx_around_diagonal_gate.</li></ul></template>
+<template><h3>Notes</h3><ul>
+<li>Read left to right. A dot marks a control, ⊕ a flip and R the target of an RCCX. The pass keeps the gates in the gap. Their cost stays outside the pair cost.</li>
+<li>In example 1, all three gates flip <em>t</em>, so the CCXs cancel. In example 3, the CX needs the temporary value of <em>t</em> to decide whether to flip <em>x</em>. Slide 11 shows a CCX using the same idea.</li>
+<li>Example 4 shows G on <em>t</em>. The nine one-qubit options are ID, Z, S, Sdg, T, Tdg, P, U1 and RZ. Slide 4 works through Rz(θ).</li>
+<li>The pass also recognizes seven two-qubit diagonal gates (CZ, CP, CU1, CRZ, CS, CSdg and RZZ) and one three-qubit gate (CCZ). They all preserve the bit values.</li>
+<li>The gap can contain several gates. For example, X(<em>t</em>) → T(<em>t</em>) → X(<em>t</em>) flips <em>t</em> temporarily and restores it before the second RCCX.</li>
+</ul><h3>Sources</h3><ul><li><a href="https://github.com/masterFoad/qiskit/commit/28c208fd1941b37f1b39414d4af60d87b567610f" target="_blank" rel="noopener noreferrer" title="Open commit 28c208fd1941b37f1b39414d4af60d87b567610f">28c208fd1</a> introduces the three rewrites in <code>optimize_toffoli_pairs.py</code>.</li>
+<li>See <code>test_rccx_around_diagonal_gate</code>, <code>test_rccx_around_parameterized_diagonal_gate</code> and <code>test_rccx_around_gates_controlled_by_pair</code> in <code>test_optimize_toffoli_pairs.py</code>.</li></ul></template>
 </section>
 
 <section class="slide " aria-roledescription="slide" aria-labelledby="heading3" data-slide="3">
