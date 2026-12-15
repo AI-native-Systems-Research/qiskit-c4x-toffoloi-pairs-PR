@@ -124,24 +124,14 @@ caption{text-align:left}
 .pass-steps>div+div{border-left:1px solid var(--lav)}
 .pass-steps h3{display:flex;align-items:center;gap:9px;margin-bottom:10px;font-size:15.3px}
 .pass-steps .num{background:var(--violet)}
-.search{display:grid;grid-template-columns:425px 393px;gap:30px}
-.gap-view{display:flex;justify-content:space-between;align-items:center;margin:3px 0 21px}
-.gap-view .arrow{width:23px;margin-top:20px}
-.gap-view code{display:block;padding:10px 12px;margin-top:7px;font-size:13px;border-radius:8px;background:#e0eaff;color:#174cc3}
-.gap-view .gap code{background:var(--sheet);color:var(--ink)}
-.gap-view .current code{background:#ffead9;color:#b24300}
-.search .flex{gap:14px;align-items:flex-start}
-.search .flex+.flex{margin-top:18px}
-.search .flex p{font-size:13.4px;line-height:1.4}
-.search .flex h3{font-size:15.2px}
-.search .num{margin-top:1px}
-.bounds{padding:19px 22px}
-.bounds .label{margin-bottom:4px}
-.bounds .entry{display:flex;align-items:center;gap:19px;padding:12px 0}
-.bounds .entry+.entry{border-top:1px solid #dfd1ff}
-.bounds .entry b{width:83px;flex-shrink:0;text-align:right;font-size:23.5px;color:var(--violet);font-weight:600;line-height:1.2}
-.bounds .entry span{font-size:12.9px}
-.bounds p{font-size:12.5px;margin:8px 0 0}
+.pair-search{top:126px}
+.pair-search .circuits{grid-template-columns:485px 1fr 294px;align-items:center}
+.pair-search figure{padding:15px 18px 12px}
+.pair-search .arrow{width:36px;justify-self:center}
+.pair-search svg{margin-top:5px;font-size:15px;text-anchor:middle;dominant-baseline:central}
+.pair-search .gate-name{font-size:13px;font-weight:600;fill:currentColor}
+.pair-search .columns{gap:40px;margin:22px 6px 0}
+.pair-search p{line-height:1.45}
 .compat{grid-template-columns:526px 1fr}
 .compat>.box,.compat>.lav{padding:17px 18px}
 .compat table{margin-top:13px}
@@ -430,39 +420,80 @@ pre .literal{color:#008066}
 
 <section class="slide " aria-roledescription="slide" aria-labelledby="heading6" data-slide="6">
 <header><div class="kicker">Architecture &nbsp; / &nbsp; Pair search</div>
-<h2 id="heading6">How the pass finds and checks a pair</h2>
-<p class="lead">The pass scans the gate list once. At each CCX, it looks back for a match and checks the gates in between.</p></header>
-<div class="body grid search">
-<div>
-<figure class="gap-view center" aria-label="The two CCXs match. Their gap contains a single rotation on t.">
-<div><span class="label">Earlier gate</span><code>CCX(a,b,t)</code></div>
-<span class="arrow" aria-hidden="true"></span>
-<div class="gap"><span class="label">Gap</span><code>Rz(θ) on t</code></div>
-<span class="arrow" aria-hidden="true"></span>
-<div class="current"><span class="label">Current gate</span><code>CCX(a,b,t)</code></div>
+<h2 id="heading6">Why gates 1 and 3 cancel</h2>
+<p class="lead">Read left to right. Each CCX flips its target (⊕) only when both controls (●) are 1.</p></header>
+<div class="body pair-search">
+<div class="grid circuits">
+<figure class="box">
+<figcaption class="label">Before &nbsp; / &nbsp; Three CCX gates</figcaption>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="pair-before" viewBox="0 0 447 180">
+<title id="pair-before">With controls a and b set to 1, gate 1 flips t from 0 to 1, gate 2 flips u from 0 to 1, and gate 3 flips t back to 0.</title>
+<defs>
+<g id="pair-input" text-anchor="end" fill="#36455f">
+<text x="39" y="42"><tspan class="var">t</tspan> = 0</text>
+<text x="39" y="82"><tspan class="var">a</tspan> = 1</text>
+<text x="39" y="122"><tspan class="var">b</tspan> = 1</text>
+<text x="39" y="162"><tspan class="var">u</tspan> = 0</text>
+</g>
+<g id="pair-ccx" fill="currentColor">
+<path d="M0 42V122" stroke="currentColor" stroke-width="1.7"/>
+<circle cy="82" r="4.5"/><circle cy="122" r="4.5"/>
+<circle cy="42" r="10"/><path d="M-6 42H6 M0 36V48" stroke="white" stroke-width="1.7"/>
+</g>
+<g id="pair-on-t" color="#245ff0">
+<rect x="-23" y="26" width="46" height="112" rx="9" stroke="#88acff" fill="#e0eaff"/>
+<use href="#pair-ccx"/>
+</g>
+<g id="pair-on-u" color="#00845d">
+<text y="10" font-size="13" font-weight="600" fill="currentColor">Gate 2</text>
+<rect x="-23" y="66" width="46" height="112" rx="9" stroke="#70cfad" fill="#dbf8eb"/>
+<use href="#pair-ccx" transform="translate(0 204) scale(1 -1)"/>
+</g>
+<g id="pair-output" font-weight="600">
+<text y="42" fill="#245ff0">0</text>
+<text y="162" fill="#00845d">1</text>
+</g>
+</defs>
+<use href="#pair-input"/>
+<path d="M51 42H416 M51 82H416 M51 122H416 M51 162H416" fill="none" stroke="#a3b5cd"/>
+<g color="#245ff0">
+<text class="gate-name" x="106" y="10">Gate 1</text>
+<text class="gate-name" x="362" y="10">Gate 3</text>
+<use href="#pair-on-t" x="106"/>
+<use href="#pair-on-t" x="362"/>
+</g>
+<use href="#pair-on-u" x="234"/>
+<text x="234" y="42" fill="#245ff0" font-weight="600" stroke="white" stroke-width="8" paint-order="stroke">1</text>
+<use href="#pair-output" x="430"/>
+</svg>
 </figure>
-<div class="flex"><span class="num">1</span><div><h3>Match the controls and target</h3>
-<p>Both gates target <em>t</em> and use controls <em>a</em> and <em>b</em>. The order of the two controls can differ.</p></div></div>
-<div class="flex"><span class="num">2</span><div><h3>Trace the gap backward</h3>
-<p>Working back from the second CCX, the pass finds a rotation on <em>t</em>. The first two tests handle only bit flips, so the pass moves on to the phase test.</p></div></div>
-<div class="flex"><span class="num success">3</span><div><h3>Check all eight inputs</h3>
-<p>The three qubits give 2<sup>3</sup> = 8 inputs. The extra phases cancel for each one, so the pass uses two RCCXs if the gate set allows them. The rotation stays in place.</p></div></div>
+<span class="arrow" aria-hidden="true"></span>
+<figure class="box">
+<figcaption class="label green">After &nbsp; / &nbsp; Only gate 2 remains</figcaption>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="pair-after" viewBox="0 0 256 180">
+<title id="pair-after">Gate 2 alone gives the same result. Target t stays at 0 and u flips to 1.</title>
+<use href="#pair-input"/>
+<path d="M51 42H225 M51 82H225 M51 122H225 M51 162H225" fill="none" stroke="#a3b5cd"/>
+<use href="#pair-on-u" x="138"/>
+<use href="#pair-output" x="239"/>
+</svg>
+</figure>
 </div>
-<div class="bounds lav"><div class="label violet">Why the search stays linear</div>
-<div class="entry"><b>2</b><span>earlier matching CCXs to try for each CCX, most recent first</span></div>
-<div class="entry"><b>1,024</b><span>gates per gap, including gates on unrelated qubits</span></div>
-<div class="entry"><b>12</b><span>qubits per proof, so the truth table has at most 4,096 rows</span></div>
-<div class="entry"><b>64<em>N</em></b><span>gate visits across all gaps, where <em>N</em> is the length of the gate list</span></div>
-<p>Doubling the gate count doubles the search budget. The pass can miss a valid rewrite when it reaches a limit.</p>
+<div class="columns">
+<div><h3 class="blue">Which gates match?</h3>
+<p>At gate 3, the pass looks back for the same controls and target. All three gates use <em>a</em> and <em>b</em> as controls. Only gates 1 and 3 target <em>t</em>.</p></div>
+<div><h3 class="green">Why can the pass remove the pair?</h3>
+<p>Gate 2 targets <em>u</em>. It leaves both controls unchanged and never uses <em>t</em>. With both controls at 1, <em>t</em> flips twice (0 → 1 → 0). Otherwise <em>t</em> never flips.</p></div>
 </div>
 </div>
 <footer><span>Toffoli pair optimization &nbsp; / &nbsp; Qiskit transpiler</span><span class="page">6 / 13</span></footer>
 <template><h3>Notes</h3><ul>
-<li>The scan groups candidates by target and unordered pair of controls. It tries at most the two most recent unmatched CCXs. A successful match uses each CCX once.</li>
-<li>The first two proofs compare truth tables for X, CX and CCX gates. The phase proof can also handle RCCX and standard diagonal gates. A measurement or reset that affects the proof blocks the rewrite.</li>
-<li>Here the three qubits give eight inputs. Bitwise operations update all inputs at once. The pass checks the two AND values that determine the phase for both possible control orders as needed.</li>
-<li>Each attempted gap costs its length in the gate list, with a minimum charge of one. If the next gap exceeds the remaining budget, the search returns the rewrites already found.</li>
-</ul><h3>Sources</h3><ul><li>qiskit/transpiler/passes/optimization/optimize_toffoli_pairs.py, <code>_find_rewrites</code>, <code>_cone</code>, <code>_truth_tables</code> and <code>_rewrite_pair</code>.</li></ul></template>
+<li>Follow the top wire. Gate 1 changes <em>t</em> to 1, then gate 3 restores it to 0. Gate 2 flips <em>u</em> in both circuits. If either control is 0, all three gates do nothing.</li>
+<li>The pass matches the same target and the same controls in either order. It then compares the original circuit with the gap alone. Here gate 2 alone gives the same output for all 16 inputs on four qubits.</li>
+</ul><h3>What keeps the search linear?</h3><ul>
+<li>For each CCX, the pass tries up to two earlier matches, newest first. A gap can contain up to 1,024 gates, including unrelated gates. Each proof covers at most 12 qubits, or 4,096 inputs.</li>
+<li>For <em>N</em> gates, the budget is 64<em>N</em>. Each gap costs its length, with a minimum of one. The search stops before exceeding the budget and keeps all proven rewrites.</li>
+</ul><h3>Sources</h3><ul><li>qiskit/transpiler/passes/optimization/optimize_toffoli_pairs.py, <code>_find_rewrites</code>, <code>_rewrite_pair</code>, <code>_cone</code> and <code>_truth_tables</code>.</li></ul></template>
 </section>
 
 <section class="slide " aria-roledescription="slide" aria-labelledby="heading7" data-slide="7">
