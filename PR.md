@@ -24,6 +24,8 @@ pm.pre_init.append(OptimizeToffoliPairs(basis_gates=basis))
 
 ### Benchmarks
 
+We used [benchpress-compare](https://github.com/AI-native-Systems-Research/benchpress-compare) to benchmark Qiskit with and without the pass.
+
 On Benchpress register arithmetic circuits at optimization levels 2 and 3, the pass reduced two-qubit gate count by **17.2%** and two-qubit depth by **16.7%**. Transpilation CPU time fell by **13.7%**.
 
 ### Validation
